@@ -38,6 +38,7 @@ import { exportScoreSheetToPdf } from '../../utils/scoreSheetPdfExport';
 import { PWABottomNav } from '../Common/PWABottomNav';
 import { useHorizontalScroll, handleHorizontalWheel } from '../../hooks/useHorizontalScroll';
 import { useAttendanceLocks } from '../../hooks/useAttendanceLocks';
+import { getAttendanceStatusBadge } from '../../services/attendanceStatsService';
 import {
   isAlternateOffDay,
   isClassScheduledOffDay,
@@ -3284,7 +3285,7 @@ export const TeacherDashboard: React.FC = () => {
       {/* Primary Tabs in EXACT STRICT ORDER: 1. Home, 2. My Class, 3. Timetable, 4. Attendance, 5. Mark Entry, 6. Hikma Exam, 7. Quiz, 8. LMS, 9. Fee Record, 10. News, 11. Notification, 12. Contact, 13. About */}
       <div
         {...navScrollProps}
-        className="bg-white/75 backdrop-blur-md px-3 sm:px-4 py-2 rounded-2xl border border-white/60 shadow-xl flex items-center gap-1.5 sm:gap-2 text-xs font-bold overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing select-none print:hidden no-print"
+        className="bg-[#047857] px-3 sm:px-4 py-2 rounded-2xl border border-emerald-600/40 shadow-xl flex items-center gap-1.5 sm:gap-2 text-xs font-bold overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing select-none print:hidden no-print"
       >
         {/* 1. Home */}
         <button
@@ -3292,11 +3293,11 @@ export const TeacherDashboard: React.FC = () => {
           onClick={() => setActiveTab('home')}
           className={`px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
             activeTab === 'home'
-              ? 'bg-[#047857] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <Home className="w-4 h-4" />
+          <Home className="w-4 h-4 text-white shrink-0" />
           <span>Home</span>
         </button>
 
@@ -3306,11 +3307,11 @@ export const TeacherDashboard: React.FC = () => {
           onClick={() => setActiveTab('my_class')}
           className={`px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
             activeTab === 'my_class'
-              ? 'bg-[#047857] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <Shield className="w-4 h-4" />
+          <Shield className="w-4 h-4 text-white shrink-0" />
           <span>My Class</span>
         </button>
 
@@ -3320,11 +3321,11 @@ export const TeacherDashboard: React.FC = () => {
           onClick={() => setActiveTab('time_table')}
           className={`px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
             activeTab === 'time_table'
-              ? 'bg-[#047857] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <Clock className="w-4 h-4" />
+          <Clock className="w-4 h-4 text-white shrink-0" />
           <span>Timetable</span>
         </button>
 
@@ -3334,11 +3335,11 @@ export const TeacherDashboard: React.FC = () => {
           onClick={() => setActiveTab('attendance')}
           className={`px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
             activeTab === 'attendance'
-              ? 'bg-[#047857] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <CalendarCheck className="w-4 h-4" />
+          <CalendarCheck className="w-4 h-4 text-white shrink-0" />
           <span>Attendance</span>
         </button>
 
@@ -3348,11 +3349,11 @@ export const TeacherDashboard: React.FC = () => {
           onClick={() => setActiveTab('mark_entry')}
           className={`px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
             activeTab === 'mark_entry'
-              ? 'bg-[#047857] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <BookOpen className="w-4 h-4" />
+          <BookOpen className="w-4 h-4 text-white shrink-0" />
           <span>Mark Entry</span>
         </button>
 
@@ -3362,11 +3363,11 @@ export const TeacherDashboard: React.FC = () => {
           onClick={() => setActiveTab('hikma_exam')}
           className={`px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
             activeTab === 'hikma_exam'
-              ? 'bg-[#047857] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <Award className="w-4 h-4 text-amber-300" />
+          <Award className="w-4 h-4 text-white shrink-0" />
           <span>Hikma Exam</span>
         </button>
 
@@ -3376,11 +3377,11 @@ export const TeacherDashboard: React.FC = () => {
           onClick={() => setActiveTab('quiz')}
           className={`px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
             activeTab === 'quiz'
-              ? 'bg-[#047857] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <HelpCircle className="w-4 h-4" />
+          <HelpCircle className="w-4 h-4 text-white shrink-0" />
           <span>Quiz</span>
         </button>
 
@@ -3390,11 +3391,11 @@ export const TeacherDashboard: React.FC = () => {
           onClick={() => setActiveTab('lms')}
           className={`px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
             activeTab === 'lms'
-              ? 'bg-[#047857] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <GraduationCap className="w-4 h-4" />
+          <GraduationCap className="w-4 h-4 text-white shrink-0" />
           <span>LMS</span>
         </button>
 
@@ -3404,11 +3405,11 @@ export const TeacherDashboard: React.FC = () => {
           onClick={() => setActiveTab('fees')}
           className={`px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
             activeTab === 'fees'
-              ? 'bg-[#047857] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <CreditCard className="w-4 h-4" />
+          <CreditCard className="w-4 h-4 text-white shrink-0" />
           <span>Fee Record</span>
         </button>
 
@@ -3418,11 +3419,11 @@ export const TeacherDashboard: React.FC = () => {
           onClick={() => setActiveTab('news')}
           className={`px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
             activeTab === 'news'
-              ? 'bg-[#047857] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <Newspaper className="w-4 h-4" />
+          <Newspaper className="w-4 h-4 text-white shrink-0" />
           <span>News</span>
         </button>
 
@@ -3432,11 +3433,11 @@ export const TeacherDashboard: React.FC = () => {
           onClick={() => setActiveTab('notification')}
           className={`px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
             activeTab === 'notification'
-              ? 'bg-[#047857] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <Bell className="w-4 h-4" />
+          <Bell className="w-4 h-4 text-white shrink-0" />
           <span>Notification</span>
         </button>
 
@@ -3446,11 +3447,11 @@ export const TeacherDashboard: React.FC = () => {
           onClick={() => setActiveTab('contact')}
           className={`px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
             activeTab === 'contact'
-              ? 'bg-[#047857] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <PhoneCall className="w-4 h-4" />
+          <PhoneCall className="w-4 h-4 text-white shrink-0" />
           <span>Contact</span>
         </button>
 
@@ -3460,11 +3461,11 @@ export const TeacherDashboard: React.FC = () => {
           onClick={() => setActiveTab('about')}
           className={`px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
             activeTab === 'about'
-              ? 'bg-[#047857] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-amber-300" />
+          <Sparkles className="w-4 h-4 text-white shrink-0" />
           <span>About</span>
         </button>
       </div>
@@ -6425,15 +6426,16 @@ export const TeacherDashboard: React.FC = () => {
                           </td>
 
                           <td className="py-3 px-3 text-center">
-                            <span
-                              className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                                Number(breakdown.overallPercentage) >= 80
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-amber-100 text-amber-800'
-                              }`}
-                            >
-                              {Number(breakdown.overallPercentage) >= 80 ? 'Regular' : 'Regularity Req.'}
-                            </span>
+                            {(() => {
+                              const badge = getAttendanceStatusBadge(breakdown.overallPercentage);
+                              return (
+                                <span
+                                  className={`inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap ${badge.className}`}
+                                >
+                                  {badge.label}
+                                </span>
+                              );
+                            })()}
                           </td>
                         </tr>
                       );
@@ -6444,11 +6446,11 @@ export const TeacherDashboard: React.FC = () => {
 
               <div className="p-4 bg-slate-50/50 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div className="bg-white p-3 rounded-xl border border-slate-200">
-                  <span className="text-[10px] font-bold uppercase text-slate-500 block">Class Enrolled</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 block">Class Enrolled</span>
                   <span className="text-lg font-black text-slate-900 font-mono mt-0.5 block">{classStudents.length}</span>
                 </div>
                 <div className="bg-white p-3 rounded-xl border border-slate-200">
-                  <span className="text-[10px] font-bold uppercase text-slate-500 block">Total Working Days</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 block">Working Days</span>
                   <span className="text-lg font-black text-emerald-900 font-mono mt-0.5 block">{totalEffectiveWorking} Days</span>
                 </div>
                 <div className="bg-white p-3 rounded-xl border border-slate-200">

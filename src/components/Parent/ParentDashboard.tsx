@@ -23,6 +23,7 @@ import {
   calculateConsolidatedAttendance,
   fetchConsolidatedStudentAttendance,
   ConsolidatedStudentAttendanceResult,
+  getAttendanceStatusBadge,
 } from '../../services/attendanceStatsService';
 import { ProgressReportCard } from '../Report/ProgressReportCard';
 import { HikmaProgressReportCard } from './HikmaProgressReportCard';
@@ -132,13 +133,9 @@ export const ParentDashboard: React.FC = () => {
     return () => media?.removeEventListener?.('change', checkStandalone);
   }, []);
 
-  // 12 PWA Dashboard Tiles strictly in 4 rows x 3 columns:
-  // Row 1: Home, Attendance, Time table
-  // Row 2: Result, Fees, Study material
-  // Row 3: LMS, Quiz, Notification
-  // Row 4: News, Contact, About
+  // PWA Dashboard Tiles: Core academic & functional tiles first,
+  // followed strictly by informational tiles at the end: News, Notification, Contact, About
   const pwaDashboardTiles = [
-    // Row 1
     {
       id: 'home',
       label: isMl ? 'ഹോം' : 'Home',
@@ -157,7 +154,6 @@ export const ParentDashboard: React.FC = () => {
       icon: Clock,
       onClick: () => setActiveTab('time_table'),
     },
-    // Row 2
     {
       id: 'result',
       label: isMl ? 'റിസൾട്ട്' : 'Result',
@@ -182,7 +178,6 @@ export const ParentDashboard: React.FC = () => {
       icon: BookOpen,
       onClick: () => setActiveTab('study_materials'),
     },
-    // Row 3
     {
       id: 'lms',
       label: 'LMS',
@@ -195,18 +190,18 @@ export const ParentDashboard: React.FC = () => {
       icon: HelpCircle,
       onClick: () => setActiveTab('quiz'),
     },
-    {
-      id: 'notification',
-      label: isMl ? 'അറിയിപ്പുകൾ' : 'Notification',
-      icon: Bell,
-      onClick: () => setActiveTab('notification'),
-    },
-    // Row 4
+    // Informational tabs strictly at the end: News -> Notification -> Contact -> About
     {
       id: 'news',
       label: isMl ? 'വാർത്തകൾ' : 'News',
       icon: Newspaper,
       onClick: () => setActiveTab('news'),
+    },
+    {
+      id: 'notification',
+      label: isMl ? 'അറിയിപ്പുകൾ' : 'Notification',
+      icon: Bell,
+      onClick: () => setActiveTab('notification'),
     },
     {
       id: 'contact',
@@ -855,10 +850,9 @@ export const ParentDashboard: React.FC = () => {
     }
 
     const cleanInputAdm = (inputAdmissionNo || '').trim().toLowerCase();
-    const cleanInputDob = (inputDob || '').trim();
 
-    if (!cleanInputAdm || !cleanInputDob) {
-      setVerificationError('Invalid Admission Number or Date of Birth. Please check and try again.');
+    if (!cleanInputAdm) {
+      setVerificationError('Invalid Admission Number. Please check and try again.');
       setIsResultVerified(false);
       return;
     }
@@ -882,20 +876,10 @@ export const ParentDashboard: React.FC = () => {
         targetChild = siblingMatch;
         setActiveChild(siblingMatch);
       } else {
-        setVerificationError('Invalid Admission Number or Date of Birth. Please check and try again.');
+        setVerificationError('Invalid Admission Number. Please check and try again.');
         setIsResultVerified(false);
         return;
       }
-    }
-
-    // Verify Date of Birth
-    const effectiveDob = normalizeDob(targetChild.dob || getEffectiveStudentDob(targetChild));
-    const enteredNormalizedDob = normalizeDob(cleanInputDob);
-
-    if (!effectiveDob || enteredNormalizedDob !== effectiveDob) {
-      setVerificationError('Invalid Admission Number or Date of Birth. Please check and try again.');
-      setIsResultVerified(false);
-      return;
     }
 
     // Verify that the selected examination has been explicitly published for this specific class
@@ -1161,18 +1145,18 @@ export const ParentDashboard: React.FC = () => {
             {...navScrollProps}
             className={`parent-browser-tabs ${
               isStandalone ? 'hidden' : 'flex'
-            } shrink-0 bg-white/75 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-white/60 shadow-md items-center gap-1.5 overflow-x-auto no-scrollbar print:hidden cursor-grab active:cursor-grabbing select-none mb-1`}
+            } shrink-0 bg-[#047857] px-2.5 py-1.5 rounded-xl border border-emerald-600/40 shadow-md items-center gap-1.5 overflow-x-auto no-scrollbar print:hidden cursor-grab active:cursor-grabbing select-none mb-1`}
           >
             <button
               type="button"
               onClick={() => setActiveTab('home')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'home'
-                  ? 'bg-[#047857] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
-              <Home className="w-4 h-4" />
+              <Home className="w-4 h-4 text-white shrink-0" />
               <span>{isMl ? 'ഹോം' : 'Home'}</span>
             </button>
 
@@ -1181,12 +1165,25 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('attendance')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'attendance'
-                  ? 'bg-[#047857] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
-              <CalendarCheck className="w-4 h-4" />
+              <CalendarCheck className="w-4 h-4 text-white shrink-0" />
               <span>{isMl ? 'ഹാജർ' : 'Attendance'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('time_table')}
+              className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
+                activeTab === 'time_table'
+                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
+              }`}
+            >
+              <Clock className="w-4 h-4 text-white shrink-0" />
+              <span>{isMl ? 'ടൈംടേബിൾ' : 'Time table'}</span>
             </button>
 
             <button
@@ -1194,11 +1191,11 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('report')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'report'
-                  ? 'bg-[#047857] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
-              <Award className="w-4 h-4" />
+              <Award className="w-4 h-4 text-white shrink-0" />
               <span>Result</span>
             </button>
 
@@ -1207,21 +1204,12 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('hikma_exam')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'hikma_exam'
-                  ? 'bg-[#047857] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
-              <Sparkles className="w-4 h-4 text-amber-300" />
+              <Sparkles className="w-4 h-4 text-white shrink-0" />
               <span>{isMl ? 'ഹിക്മ പരീക്ഷ' : 'Hikma Exam'}</span>
-              <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${
-                  activeTab === 'hikma_exam'
-                    ? 'bg-emerald-950/60 text-emerald-200'
-                    : 'bg-emerald-100 text-emerald-800'
-                }`}
-              >
-                3 Models
-              </span>
             </button>
 
             <button
@@ -1229,12 +1217,12 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('fees')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'fees'
-                  ? 'bg-[#047857] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
-              <CreditCard className="w-4 h-4" />
-              <span>{isMl ? `ഫീസ് (${childPayments.length})` : `Fees (${childPayments.length})`}</span>
+              <CreditCard className="w-4 h-4 text-white shrink-0" />
+              <span>{isMl ? 'ഫീസ്' : 'Fees'}</span>
             </button>
 
             <button
@@ -1242,41 +1230,65 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('study_materials')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'study_materials'
-                  ? 'bg-[#047857] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
-              <BookOpen className="w-4 h-4" />
+              <BookOpen className="w-4 h-4 text-white shrink-0" />
               <span>{isMl ? 'പഠന സാമഗ്രികൾ' : 'Study material'}</span>
             </button>
 
             <button
               type="button"
+              onClick={() => setActiveTab('lms')}
+              className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
+                activeTab === 'lms'
+                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
+              }`}
+            >
+              <GraduationCap className="w-4 h-4 text-white shrink-0" />
+              <span>LMS</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('quiz')}
+              className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
+                activeTab === 'quiz'
+                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
+              }`}
+            >
+              <HelpCircle className="w-4 h-4 text-white shrink-0" />
+              <span>{isMl ? 'ക്വിസ്' : 'Quiz'}</span>
+            </button>
+
+            {/* Informational Tabs strictly at the end: News -> Notification -> Contact -> About */}
+            <button
+              type="button"
               onClick={() => setActiveTab('news')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'news'
-                  ? 'bg-[#047857] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
-              <Newspaper className="w-4 h-4" />
+              <Newspaper className="w-4 h-4 text-white shrink-0" />
               <span>{isMl ? 'വാർത്തകൾ' : 'News'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('notification')}
-              className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 relative ${
+              className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'notification'
-                  ? 'bg-[#047857] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
-              <Bell className="w-4 h-4" />
+              <Bell className="w-4 h-4 text-white shrink-0" />
               <span>{isMl ? 'അറിയിപ്പുകൾ' : 'Notification'}</span>
-              {notifications.some(n => !n.read) && (
-                <span className="w-2 h-2 rounded-full bg-amber-400"></span>
-              )}
             </button>
 
             <button
@@ -1284,11 +1296,11 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('contact')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'contact'
-                  ? 'bg-[#047857] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
-              <PhoneCall className="w-4 h-4" />
+              <PhoneCall className="w-4 h-4 text-white shrink-0" />
               <span>{isMl ? 'ബന്ധപ്പെടുക' : 'Contact'}</span>
             </button>
 
@@ -1297,56 +1309,18 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('about')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'about'
-                  ? 'bg-[#047857] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
+                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
-              <Sparkles className="w-4 h-4 text-amber-300" />
+              <Sparkles className="w-4 h-4 text-white shrink-0" />
               <span>{isMl ? 'ഞങ്ങളെക്കുറിച്ച്' : 'About'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('time_table')}
-              className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
-                activeTab === 'time_table'
-                  ? 'bg-[#047857] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
-              }`}
-            >
-              <Clock className="w-4 h-4" />
-              <span>{isMl ? 'ടൈംടേബിൾ' : 'Time table'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('quiz')}
-              className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
-                activeTab === 'quiz'
-                  ? 'bg-[#047857] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
-              }`}
-            >
-              <HelpCircle className="w-4 h-4" />
-              <span>{isMl ? 'ക്വിസ്' : 'Quiz'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('lms')}
-              className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
-                activeTab === 'lms'
-                  ? 'bg-[#047857] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90'
-              }`}
-            >
-              <GraduationCap className="w-4 h-4" />
-              <span>LMS</span>
             </button>
           </div>
 
           {/* VIEW SWITCHER LOGIC: BELOW THE TOP SECTION */}
-          <div className="w-full max-md:pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-6 space-y-4">
+          <div className="w-full flex-1 flex flex-col pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-6">
+            <div className="w-full space-y-4">
             {activeTab === 'home' && (
               isStandalone ? (
                 /* PWA 'Home' View: Render ONLY the 12 Dashboard Tiles grid */
@@ -1930,38 +1904,38 @@ export const ParentDashboard: React.FC = () => {
 
                       {/* 4 Stat Cards in a 2x2 Grid */}
                       <div className="grid grid-cols-2 gap-3 pt-5 text-xs">
-                        <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                          <span className="text-[10px] font-bold text-slate-500 uppercase block">
-                            Total Working Days
+                        <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between">
+                          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide leading-tight block">
+                            Working Days
                           </span>
-                          <span className="text-2xl font-black text-slate-900 font-mono mt-1 block">
+                          <span className="text-2xl font-black text-slate-900 font-mono mt-1.5 block leading-none">
                             {totalWorkingDays}
                           </span>
                         </div>
 
-                        <div className="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200">
-                          <span className="text-[10px] font-bold text-emerald-800 uppercase block">
+                        <div className="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 flex flex-col justify-between">
+                          <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wide leading-tight block">
                             Attended Days
                           </span>
-                          <span className="text-2xl font-black text-emerald-900 font-mono mt-1 block">
+                          <span className="text-2xl font-black text-emerald-900 font-mono mt-1.5 block leading-none">
                             {attendedDays}
                           </span>
                         </div>
 
-                        <div className="bg-amber-50/80 p-4 rounded-xl border border-amber-300">
-                          <span className="text-[10px] font-bold text-amber-900 uppercase block">
+                        <div className="bg-amber-50/80 p-4 rounded-xl border border-amber-300 flex flex-col justify-between">
+                          <span className="text-[10px] font-bold text-amber-900 uppercase tracking-wide leading-tight block">
                             Official Holidays
                           </span>
-                          <span className="text-2xl font-black text-amber-950 font-mono mt-1 block">
+                          <span className="text-2xl font-black text-amber-950 font-mono mt-1.5 block leading-none">
                             {totalHolidaysCount}
                           </span>
                         </div>
 
-                        <div className="bg-rose-50/70 p-4 rounded-xl border border-rose-200">
-                          <span className="text-[10px] font-bold text-rose-800 uppercase block">
+                        <div className="bg-rose-50/70 p-4 rounded-xl border border-rose-200 flex flex-col justify-between">
+                          <span className="text-[10px] font-bold text-rose-800 uppercase tracking-wide leading-tight block">
                             Leaves Taken
                           </span>
-                          <span className="text-2xl font-black text-rose-900 font-mono mt-1 block">
+                          <span className="text-2xl font-black text-rose-900 font-mono mt-1.5 block leading-none">
                             {leavesTaken}
                           </span>
                         </div>
@@ -2015,15 +1989,16 @@ export const ParentDashboard: React.FC = () => {
                                 </td>
                                 <td className="py-3 px-4 text-right font-mono font-bold text-slate-900">{rec.pct}</td>
                                 <td className="py-3 px-4 text-center">
-                                  <span
-                                    className={`inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
-                                      rec.status === 'Good'
-                                        ? 'bg-emerald-100 text-emerald-800'
-                                        : 'bg-amber-100 text-amber-800'
-                                    }`}
-                                  >
-                                    {rec.status}
-                                  </span>
+                                  {(() => {
+                                    const badge = getAttendanceStatusBadge(rec.percentage);
+                                    return (
+                                      <span
+                                        className={`inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap ${badge.className}`}
+                                      >
+                                        {badge.label}
+                                      </span>
+                                    );
+                                  })()}
                                 </td>
                               </tr>
                             ))}
@@ -2037,9 +2012,16 @@ export const ParentDashboard: React.FC = () => {
                               <td className="py-2.5 px-4 text-center font-mono text-amber-950 font-semibold">{totalHolidaysCount}d</td>
                               <td className="py-2.5 px-4 text-right font-mono text-emerald-900 font-extrabold">{percentage}%</td>
                               <td className="py-2.5 px-4 text-center">
-                                <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                                  {Number(percentage) >= 80 ? (isMl ? 'യോഗ്യത നേടി' : 'Qualified') : (isMl ? 'ഹാജർ കുറവ്' : 'Needs Regularity')}
-                                </span>
+                                {(() => {
+                                  const totalBadge = getAttendanceStatusBadge(percentage);
+                                  return (
+                                    <span
+                                      className={`inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap ${totalBadge.className}`}
+                                    >
+                                      {totalBadge.label}
+                                    </span>
+                                  );
+                                })()}
                               </td>
                             </tr>
                           </tfoot>
@@ -2067,20 +2049,14 @@ export const ParentDashboard: React.FC = () => {
                             View Examination Result
                           </h3>
                           <p className="text-xs text-slate-500">
-                            Select examination and enter child's official credentials to verify and access results.
+                            Select an examination and enter student details to view results.
                           </p>
                         </div>
                       </div>
-
-                      {activeChild && (
-                        <div className="text-[11px] bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl text-slate-600 font-medium">
-                          Active Profile: <strong className="text-slate-900">{activeChild.nameEn}</strong> (Adm: <span className="font-mono font-bold text-emerald-900">{activeChild.admissionNo}</span>)
-                        </div>
-                      )}
                     </div>
 
                     <form onSubmit={handleVerifyAndFetchResult} className="space-y-4">
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         {/* 1. Select Examination */}
                         <div>
                           <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -2110,24 +2086,7 @@ export const ParentDashboard: React.FC = () => {
                           </select>
                         </div>
 
-                        {/* 2. Date of Birth */}
-                        <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">
-                            Date of Birth
-                          </label>
-                          <input
-                            type="date"
-                            value={inputDob}
-                            onChange={e => {
-                              setInputDob(e.target.value);
-                              setVerificationError(null);
-                            }}
-                            placeholder="Date of Birth"
-                            className="w-full text-xs font-semibold px-3 py-2.5 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-700 focus:outline-none cursor-pointer"
-                          />
-                        </div>
-
-                        {/* 3. Admission No */}
+                        {/* 2. Admission No */}
                         <div>
                           <label className="block text-xs font-bold text-slate-700 mb-1">
                             Admission No
@@ -3138,8 +3097,12 @@ export const ParentDashboard: React.FC = () => {
             </div>
           )}
 
-            {/* Integrated Parent Portal Footer - Medium Green Bar with Clear Gap Above Bottom Nav */}
-            <Footer variant="green" className="mt-8 sm:mt-10 mb-6 rounded-xl" />
+            </div>
+
+            {/* Integrated Parent Portal Footer - Pushed to Absolute Bottom Above Fixed Bottom Nav */}
+            <div className="mt-auto pt-6">
+              <Footer variant="green" className="rounded-xl" />
+            </div>
           </div>
         </div>
       )}

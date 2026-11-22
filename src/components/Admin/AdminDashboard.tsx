@@ -270,17 +270,17 @@ export const AdminDashboard: React.FC = () => {
       {/* Navigation Tabs Bar */}
       <div
         {...navScrollProps}
-        className="bg-white/75 backdrop-blur-md px-3 sm:px-4 py-2 rounded-2xl border border-white/60 shadow-xl flex flex-nowrap items-center gap-2 overflow-x-auto whitespace-nowrap scroll-smooth no-scrollbar scrollbar-none [-ms-overflow-style:none] [scrollbar-width:none] text-xs font-bold print:hidden cursor-grab active:cursor-grabbing select-none"
+        className="bg-[#047857] px-3 sm:px-4 py-2 rounded-2xl border border-emerald-600/40 shadow-xl flex flex-nowrap items-center gap-2 overflow-x-auto whitespace-nowrap scroll-smooth no-scrollbar scrollbar-none [-ms-overflow-style:none] [scrollbar-width:none] text-xs font-bold print:hidden cursor-grab active:cursor-grabbing select-none"
       >
         <button
           onClick={() => setActiveTab('overview')}
           className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
             activeTab === 'overview'
-              ? 'bg-[#047857] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <Layers className="w-3.5 h-3.5 shrink-0" />
+          <Layers className="w-3.5 h-3.5 text-white shrink-0" />
           <span>{t.navDashboard}</span>
         </button>
 
@@ -289,11 +289,11 @@ export const AdminDashboard: React.FC = () => {
             onClick={() => setActiveTab('monitoring')}
             className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
               activeTab === 'monitoring'
-                ? 'bg-emerald-800 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                : 'text-white/90 hover:text-white hover:bg-white/15'
             }`}
           >
-            <Eye className="w-3.5 h-3.5 shrink-0" />
+            <Eye className="w-3.5 h-3.5 text-white shrink-0" />
             <span>{t.navMarkMonitoring}</span>
           </button>
         )}
@@ -303,11 +303,11 @@ export const AdminDashboard: React.FC = () => {
             onClick={() => setActiveTab('reports')}
             className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
               activeTab === 'reports'
-                ? 'bg-emerald-800 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                : 'text-white/90 hover:text-white hover:bg-white/15'
             }`}
           >
-            <FileText className="w-3.5 h-3.5 shrink-0" />
+            <FileText className="w-3.5 h-3.5 text-white shrink-0" />
             <span>{t.navProgressReport}</span>
           </button>
         )}
@@ -317,15 +317,12 @@ export const AdminDashboard: React.FC = () => {
             onClick={() => setActiveTab('hikma_exam')}
             className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
               activeTab === 'hikma_exam'
-                ? 'bg-emerald-800 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                : 'text-white/90 hover:text-white hover:bg-white/15'
             }`}
           >
-            <Award className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            <Award className="w-3.5 h-3.5 text-white shrink-0" />
             <span>Hikma Exam</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800">
-              3 Models
-            </span>
           </button>
         )}
 
@@ -334,11 +331,11 @@ export const AdminDashboard: React.FC = () => {
             onClick={() => setActiveTab('exams')}
             className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
               activeTab === 'exams'
-                ? 'bg-emerald-800 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                : 'text-white/90 hover:text-white hover:bg-white/15'
             }`}
           >
-            <Calendar className="w-3.5 h-3.5 shrink-0" />
+            <Calendar className="w-3.5 h-3.5 text-white shrink-0" />
             <span>{t.navExams}</span>
           </button>
         )}
@@ -348,11 +345,11 @@ export const AdminDashboard: React.FC = () => {
             onClick={() => setActiveTab('classes_subjects')}
             className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
               activeTab === 'classes_subjects'
-                ? 'bg-emerald-800 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                : 'text-white/90 hover:text-white hover:bg-white/15'
             }`}
           >
-            <BookOpen className="w-3.5 h-3.5 shrink-0" />
+            <BookOpen className="w-3.5 h-3.5 text-white shrink-0" />
             <span>{t.navClassesSubjects}</span>
           </button>
         )}
@@ -362,11 +359,11 @@ export const AdminDashboard: React.FC = () => {
             onClick={() => setActiveTab('students')}
             className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
               activeTab === 'students'
-                ? 'bg-emerald-800 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                : 'text-white/90 hover:text-white hover:bg-white/15'
             }`}
           >
-            <GraduationCap className="w-3.5 h-3.5 shrink-0" />
+            <GraduationCap className="w-3.5 h-3.5 text-white shrink-0" />
             <span>{t.navStudents}</span>
           </button>
         )}
@@ -376,11 +373,11 @@ export const AdminDashboard: React.FC = () => {
             onClick={() => setActiveTab('teachers')}
             className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
               activeTab === 'teachers'
-                ? 'bg-emerald-800 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                : 'text-white/90 hover:text-white hover:bg-white/15'
             }`}
           >
-            <Users className="w-3.5 h-3.5 shrink-0" />
+            <Users className="w-3.5 h-3.5 text-white shrink-0" />
             <span>{t.navTeachers}</span>
           </button>
         )}
@@ -390,11 +387,11 @@ export const AdminDashboard: React.FC = () => {
             onClick={() => setActiveTab('parents')}
             className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
               activeTab === 'parents'
-                ? 'bg-emerald-800 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                : 'text-white/90 hover:text-white hover:bg-white/15'
             }`}
           >
-            <Users className="w-3.5 h-3.5 shrink-0" />
+            <Users className="w-3.5 h-3.5 text-white shrink-0" />
             <span>{t.navParents}</span>
           </button>
         )}
@@ -404,11 +401,11 @@ export const AdminDashboard: React.FC = () => {
             onClick={() => setActiveTab('fees')}
             className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
               activeTab === 'fees'
-                ? 'bg-emerald-800 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                : 'text-white/90 hover:text-white hover:bg-white/15'
             }`}
           >
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-white shrink-0" />
             <span>{t.navFees}</span>
           </button>
         )}
@@ -417,11 +414,11 @@ export const AdminDashboard: React.FC = () => {
           onClick={() => setActiveTab('attendance')}
           className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
             activeTab === 'attendance'
-              ? 'bg-emerald-800 text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <Clock className="w-3.5 h-3.5 shrink-0" />
+          <Clock className="w-3.5 h-3.5 text-white shrink-0" />
           <span>{t.navAttendance || 'Attendance & Holidays'}</span>
         </button>
 
@@ -429,23 +426,59 @@ export const AdminDashboard: React.FC = () => {
           onClick={() => setActiveTab('study_materials')}
           className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
             activeTab === 'study_materials'
-              ? 'bg-emerald-800 text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <BookOpen className="w-3.5 h-3.5 shrink-0" />
+          <BookOpen className="w-3.5 h-3.5 text-white shrink-0" />
           <span>{t.navStudyMaterials || 'Study Materials'}</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('time_table')}
+          className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+            activeTab === 'time_table'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
+          }`}
+        >
+          <Clock className="w-3.5 h-3.5 text-white shrink-0" />
+          <span>Time table</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('quiz')}
+          className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+            activeTab === 'quiz'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
+          }`}
+        >
+          <HelpCircle className="w-3.5 h-3.5 text-white shrink-0" />
+          <span>Quiz</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('lms')}
+          className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+            activeTab === 'lms'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
+          }`}
+        >
+          <GraduationCap className="w-3.5 h-3.5 text-white shrink-0" />
+          <span>LMS</span>
         </button>
 
         <button
           onClick={() => setActiveTab('audit_logs')}
           className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
             activeTab === 'audit_logs'
-              ? 'bg-emerald-800 text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+              : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <Shield className="w-3.5 h-3.5 shrink-0" />
+          <Shield className="w-3.5 h-3.5 text-white shrink-0" />
           <span>{t.navAuditLogs}</span>
         </button>
 
@@ -454,50 +487,14 @@ export const AdminDashboard: React.FC = () => {
             onClick={() => setActiveTab('settings')}
             className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
               activeTab === 'settings'
-                ? 'bg-emerald-800 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                : 'text-white/90 hover:text-white hover:bg-white/15'
             }`}
           >
-            <Settings className="w-3.5 h-3.5 shrink-0" />
+            <Settings className="w-3.5 h-3.5 text-white shrink-0" />
             <span>{t.navSettings}</span>
           </button>
         )}
-
-        <button
-          onClick={() => setActiveTab('time_table')}
-          className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
-            activeTab === 'time_table'
-              ? 'bg-emerald-800 text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-          }`}
-        >
-          <Clock className="w-3.5 h-3.5 shrink-0" />
-          <span>Time table</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('quiz')}
-          className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
-            activeTab === 'quiz'
-              ? 'bg-emerald-800 text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-          }`}
-        >
-          <HelpCircle className="w-3.5 h-3.5 shrink-0" />
-          <span>Quiz</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('lms')}
-          className={`px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
-            activeTab === 'lms'
-              ? 'bg-emerald-800 text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-          }`}
-        >
-          <GraduationCap className="w-3.5 h-3.5 shrink-0" />
-          <span>LMS</span>
-        </button>
       </div>
 
       {/* Tab Contents */}

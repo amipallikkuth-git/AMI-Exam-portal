@@ -428,6 +428,57 @@ export async function calculateMonthlyAttendanceStats(
 // CONSOLIDATED ATTENDANCE ENGINE (UNIFIED ACROSS TEACHER & PARENT PORTALS)
 // =========================================================================
 
+export type AttendanceStatusLabel =
+  | 'Perfect Attendance'
+  | 'Outstanding Attendance'
+  | 'Excellent Attendance'
+  | 'Good Attendance'
+  | 'Needs Regularity';
+
+export interface AttendanceStatusBadgeInfo {
+  label: AttendanceStatusLabel;
+  className: string;
+}
+
+export function getAttendanceStatusBadge(
+  percentage: number | string
+): AttendanceStatusBadgeInfo {
+  const numericPct =
+    typeof percentage === 'number'
+      ? percentage
+      : Number.parseFloat(String(percentage).replace('%', '').trim());
+  const pct = Number.isFinite(numericPct) ? numericPct : 0;
+
+  if (pct >= 100) {
+    return {
+      label: 'Perfect Attendance',
+      className: 'bg-yellow-100 text-yellow-900 border border-yellow-300',
+    };
+  }
+  if (pct >= 97) {
+    return {
+      label: 'Outstanding Attendance',
+      className: 'bg-amber-100 text-amber-900 border border-amber-300',
+    };
+  }
+  if (pct >= 94) {
+    return {
+      label: 'Excellent Attendance',
+      className: 'bg-emerald-100 text-emerald-900 border border-emerald-300',
+    };
+  }
+  if (pct >= 90) {
+    return {
+      label: 'Good Attendance',
+      className: 'bg-teal-100 text-teal-900 border border-teal-300',
+    };
+  }
+  return {
+    label: 'Needs Regularity',
+    className: 'bg-rose-100 text-rose-800 border border-rose-200',
+  };
+}
+
 export interface ConsolidatedMonthBreakdown {
   key: string;
   month: string;
@@ -439,7 +490,7 @@ export interface ConsolidatedMonthBreakdown {
   holidays: number;
   pct: string;
   percentage: string;
-  status: 'Good' | 'Needs Regularity';
+  status: AttendanceStatusLabel;
   workingDays: string[];
 }
 
@@ -751,7 +802,7 @@ export function calculateConsolidatedAttendance({
       holidays: monthHolidays.length,
       pct,
       percentage: percentageVal,
-      status: Number(percentageVal) >= 80 ? 'Good' : 'Needs Regularity',
+      status: getAttendanceStatusBadge(percentageVal).label,
       workingDays: monthWorkingDayKeys.sort(),
     };
   });

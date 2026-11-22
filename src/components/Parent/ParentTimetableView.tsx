@@ -12,6 +12,8 @@ import { db } from '../../services/firebase';
 import { Student, TimetableDayName } from '../../types';
 import {
   TIMETABLE_DAYS,
+  DAY_INDEX_TO_NAME,
+  DAY_NAME_ML,
   getPeriodTimings,
   getTimingForPeriod,
   getWorkingDaysForClass,
@@ -27,7 +29,6 @@ import {
   Sun,
   CalendarDays,
   ArrowLeft,
-  Sparkles,
 } from 'lucide-react';
 
 interface ParentTimetableViewProps {
@@ -157,8 +158,18 @@ export const ParentTimetableView: React.FC<ParentTimetableViewProps> = ({
     };
   }, [gradeNum]);
 
-  // CRITICAL TIME LOGIC (5 PM Rollover)
+  // CRITICAL TIME LOGIC (5 PM Rollover for schedule content)
   const displayTimeState = useMemo(() => getTimetableDisplayDay(nowTick), [nowTick]);
+
+  // Actual real-world current Day & Date (never shifted by 5 PM rollover)
+  const currentDayDateLabel = useMemo(() => {
+    const dayNameEn = DAY_INDEX_TO_NAME[nowTick.getDay()] || 'Sunday';
+    const dayOfMonth = nowTick.getDate();
+    const monthShort = nowTick.toLocaleString('en-GB', { month: 'short' });
+    const year = nowTick.getFullYear();
+    const displayDayName = isMl ? DAY_NAME_ML[dayNameEn] || dayNameEn : dayNameEn;
+    return `${displayDayName}, ${dayOfMonth} ${monthShort} ${year}`;
+  }, [nowTick, isMl]);
 
   const hasAnyPeriods = useMemo(() => {
     if (!schedule) return false;
@@ -183,41 +194,44 @@ export const ParentTimetableView: React.FC<ParentTimetableViewProps> = ({
   return (
     <div className="space-y-4">
       {/* Header Banner */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-            <Clock className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 font-serif">
-                {isMl ? 'ക്ലാസ് ടൈംടേബിൾ' : 'Class Timetable'}
-              </h2>
-              <span className="px-2.5 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
-                {resolvedClassLabel}
-              </span>
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col gap-3">
+        {/* Row 1: [Clock Icon] "Class Timetable" [ <- Back Button ] */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+              <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {student ? (isMl ? student.nameMl || student.nameEn : student.nameEn) : ''}
-              {viewMode === 'daily' && (
-                <>
-                  {student ? ' · ' : ''}
-                  <span className="font-semibold text-emerald-800">
-                    {isMl ? displayTimeState.dayNameMl : displayTimeState.dayName}
-                  </span>
-                  {displayTimeState.rolledOver && (
-                    <span className="ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">
-                      <Sparkles className="w-2.5 h-2.5" />
-                      {isMl ? 'നാളത്തെ ഷെഡ്യൂൾ (5 PM ശേഷം)' : 'Next Day Preview (After 5 PM)'}
-                    </span>
-                  )}
-                </>
-              )}
-            </p>
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 font-serif truncate">
+              {isMl ? 'ക്ലാസ് ടൈംടേബിൾ' : 'Class Timetable'}
+            </h2>
           </div>
+
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0 cursor-pointer transition"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>{isMl ? 'ഹോം' : 'Back'}</span>
+            </button>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Row 2 & Row 3: [Current Day & Date Text] above left-aligned [Next Day Preview (After 5 PM)] */}
+        <div className="flex flex-col items-start gap-1.5">
+          <p className="text-xs sm:text-sm font-semibold text-emerald-800">
+            {currentDayDateLabel}
+          </p>
+          {viewMode === 'daily' && displayTimeState.rolledOver && (
+            <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold">
+              {isMl ? 'നാളത്തെ ഷെഡ്യൂൾ (5 PM ശേഷം)' : 'Next Day Preview (After 5 PM)'}
+            </span>
+          )}
+        </div>
+
+        {/* Row 4: [Daily View | Full Week View Toggle] */}
+        <div className="flex items-center pt-0.5">
           <div className="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
             <button
               type="button"
@@ -242,17 +256,6 @@ export const ParentTimetableView: React.FC<ParentTimetableViewProps> = ({
               {isMl ? 'ആഴ്ച മുഴുവൻ' : 'Full Week View'}
             </button>
           </div>
-
-          {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{isMl ? 'ഹോം' : 'Back'}</span>
-            </button>
-          )}
         </div>
       </div>
 
