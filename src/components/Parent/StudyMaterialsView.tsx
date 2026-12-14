@@ -13,13 +13,13 @@ import {
   BookOpen,
   HelpCircle,
   FileQuestion,
-  Sparkles,
   HardDrive,
   Calendar,
   ExternalLink,
 } from 'lucide-react';
 import { StudyMaterialFolder, StudyMaterialFile, DEFAULT_ROOT_FOLDERS } from '../../types';
 import { studyMaterialsService } from '../../services/studyMaterialsService';
+import { ParentPageHeader } from './ParentPageHeader';
 
 interface Props {
   onBackToHome?: () => void;
@@ -212,47 +212,22 @@ export const StudyMaterialsView: React.FC<Props> = ({ onBackToHome }) => {
 
   return (
     <div className="space-y-6">
-      {/* Forest Green Banner */}
-      <div className="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-800 text-white rounded-3xl p-6 sm:p-7 shadow-md relative overflow-hidden">
-        <div className="relative z-10 space-y-2">
-          <div className="font-serif text-emerald-300 text-sm font-bold text-center sm:text-left" dir="rtl">
-            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-800/90 text-emerald-200 border border-emerald-700/60 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-amber-300" />
-                  <span>{isMl ? 'ഡിജിറ്റൽ പഠന വിഭവങ്ങൾ' : 'Student Resource Library'}</span>
-                </span>
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold font-serif text-white tracking-tight">
-                {isMl ? 'പഠന സാമഗ്രികൾ & ചോദ്യപേപ്പറുകൾ' : 'Study Materials & Question Papers'}
-              </h1>
-              <p className="text-xs text-emerald-200 max-w-2xl leading-relaxed mt-1">
-                {isMl
-                  ? 'ചോദ്യപേപ്പറുകൾ, ഹിക്മ ചോദ്യങ്ങൾ, ഡിജിറ്റൽ പാഠപുസ്തകങ്ങൾ എന്നിവ ഡൗൺലോഡ് ചെയ്യാനും പരിശോധിക്കാനും ഇവിടെ ലഭ്യമാണ്.'
-                  : 'Access official examination question papers, Hikma competition preparation materials, and digital textbooks.'}
-              </p>
-            </div>
-
-            {onBackToHome && (
-              <button
-                type="button"
-                onClick={onBackToHome}
-                className="self-start sm:self-center flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-emerald-100 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl transition cursor-pointer"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>{isMl ? 'ഹോം പേജിലേക്ക്' : 'Back to Home'}</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
       {/* Main Study Materials Explorer */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        {/* Standardized Page Header */}
+        <div className="p-5 sm:p-6 border-b border-slate-100">
+          <ParentPageHeader
+            icon={BookOpen}
+            title={isMl ? 'പഠന സാമഗ്രികൾ & ചോദ്യപേപ്പറുകൾ' : 'Study Materials & Question Papers'}
+            description={
+              isMl
+                ? 'ചോദ്യപേപ്പറുകൾ, ഹിക്മ ചോദ്യങ്ങൾ, ഡിജിറ്റൽ പാഠപുസ്തകങ്ങൾ എന്നിവ ഇവിടെ ലഭ്യമാണ്.'
+                : 'Access official examination question papers, Hikma materials, and digital textbooks.'
+            }
+            onBack={onBackToHome}
+            showDivider={false}
+          />
+        </div>
         {/* Navigation Breadcrumb Bar & Search */}
         <div className="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
           {/* Breadcrumbs */}

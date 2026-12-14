@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Check,
+  CheckCheck,
   X,
   Save,
   Lock,
@@ -225,6 +226,39 @@ export const MonthlyMarkingCalendar: React.FC<MonthlyMarkingCalendarProps> = ({
     return { present, absent, unmarked, holidays, pendingCount };
   }, [calendarDays]);
 
+  const hasWorkingDaysToMarkPresent = useMemo(
+    () =>
+      calendarDays.days.some(
+        cell =>
+          !cell.isHoliday &&
+          !cell.isSunday &&
+          !cell.isFuture &&
+          !cell.isAltOff &&
+          cell.effectiveStatus !== true
+      ),
+    [calendarDays]
+  );
+
+  const handleMarkAllPresent = () => {
+    if (!selectedStudentId) return;
+    setDraftChanges(prev => {
+      const next = { ...prev };
+      calendarDays.days.forEach(cell => {
+        // Strictly skip Sundays, official holidays, future dates, and class alternate off-days
+        if (cell.isHoliday || cell.isSunday || cell.isFuture || cell.isAltOff) {
+          return;
+        }
+        if (cell.savedStatus === true) {
+          // Already saved as Present in Firestore; clear any local Absent draft override
+          delete next[cell.dateStr];
+        } else {
+          next[cell.dateStr] = true;
+        }
+      });
+      return next;
+    });
+  };
+
   const handleToggleDate = (dateStr: string, currentEffective: boolean | undefined) => {
     if (!selectedStudentId) return;
     // Toggle strictly in local draft state: Unmarked -> Present, Present -> Absent, Absent -> Present
@@ -374,7 +408,22 @@ export const MonthlyMarkingCalendar: React.FC<MonthlyMarkingCalendarProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleMarkAllPresent}
+              disabled={isSaving || !selectedStudentId || !hasWorkingDaysToMarkPresent}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-100 disabled:text-emerald-700/60 text-white text-[11px] sm:text-xs font-bold shadow-2xs transition cursor-pointer disabled:cursor-not-allowed active:scale-95"
+              title={
+                hasWorkingDaysToMarkPresent
+                  ? 'Mark all working days in this month as Present (skips Sundays & official holidays)'
+                  : 'All working days in this month are already marked Present'
+              }
+            >
+              <CheckCheck className="w-3.5 h-3.5" />
+              <span>{isMl ? 'എല്ലാം ഹാജരാക്കുക' : 'Mark All Present'}</span>
+            </button>
+
             {pendingKeysCount > 0 && (
               <>
                 <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold text-[11px] border border-amber-300">

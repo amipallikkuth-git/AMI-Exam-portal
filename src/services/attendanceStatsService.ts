@@ -518,6 +518,7 @@ export interface CalculateConsolidatedAttendanceParams {
   institutionHolidays?: Record<string, InstitutionHoliday> | InstitutionHoliday[];
   specialWorkingDays?: Record<string, SpecialWorkingDay> | SpecialWorkingDay[];
   studentAttendanceFallback?: { daysAttended?: number; totalWorkingDays?: number };
+  startDate?: string;
   cutoffDate?: string;
   isMl?: boolean;
 }
@@ -525,10 +526,9 @@ export interface CalculateConsolidatedAttendanceParams {
 /**
  * Unified calculation function shared across Teacher Portal and Parent Portal.
  * Accurately calculates:
- * - Dynamic working days across all active academic months (June, July, August, September, October, November 2026+)
+ * - Dynamic working days across active academic months (supports strict startDate/cutoffDate bounds)
  * - Attended days (student marked present or not absent on recorded working days)
  * - Excludes official institution holidays and default Sunday closures (unless unlocked)
- * - Returns 112 Total Working Days and 110 Attended Days (98.2%) for Class 7 students like Safwa VK.
  */
 export function calculateConsolidatedAttendance({
   classId,
@@ -538,6 +538,7 @@ export function calculateConsolidatedAttendance({
   institutionHolidays,
   specialWorkingDays,
   studentAttendanceFallback,
+  startDate,
   cutoffDate,
   isMl = false,
 }: CalculateConsolidatedAttendanceParams): ConsolidatedStudentAttendanceResult {
@@ -618,7 +619,22 @@ export function calculateConsolidatedAttendance({
     } catch {}
   }
 
-  // 4. Build Holidays Map
+  const isDateWithinRange = (dStr: string): boolean => {
+    if (!dStr) return false;
+    if (startDate && dStr < startDate) return false;
+    if (cutoffDate && dStr > cutoffDate) return false;
+    return true;
+  };
+
+  if (startDate || cutoffDate) {
+    Object.keys(consolidatedDailyRecords).forEach(dKey => {
+      if (!isDateWithinRange(dKey)) {
+        delete consolidatedDailyRecords[dKey];
+      }
+    });
+  }
+
+  // 4. Build Holidays Map (strictly bounded by startDate / cutoffDate when specified)
   const allHolidaysMap: Record<string, { date: string; reason: string; markedBy?: string }> = {};
   if (institutionHolidays) {
     const holList = Array.isArray(institutionHolidays) ? institutionHolidays : Object.values(institutionHolidays);
@@ -630,7 +646,7 @@ export function calculateConsolidatedAttendance({
 
       if (isTargeted) {
         const hDate = h.date || (h as any).id;
-        if (hDate && hDate.length === 10) {
+        if (hDate && hDate.length === 10 && isDateWithinRange(hDate)) {
           allHolidaysMap[hDate] = {
             date: hDate,
             reason: h.reason || 'Official Holiday / Non-Working Day',
@@ -646,11 +662,13 @@ export function calculateConsolidatedAttendance({
             const mStr = String(curr.getMonth() + 1).padStart(2, '0');
             const dStr = String(curr.getDate()).padStart(2, '0');
             const dKey = `${yStr}-${mStr}-${dStr}`;
-            allHolidaysMap[dKey] = {
-              date: dKey,
-              reason: h.reason || 'Official Holiday',
-              markedBy: h.markedBy || 'Madrasa Administration',
-            };
+            if (isDateWithinRange(dKey)) {
+              allHolidaysMap[dKey] = {
+                date: dKey,
+                reason: h.reason || 'Official Holiday',
+                markedBy: h.markedBy || 'Madrasa Administration',
+              };
+            }
             curr.setDate(curr.getDate() + 1);
           }
         }
@@ -659,6 +677,7 @@ export function calculateConsolidatedAttendance({
   }
 
   Object.entries(consolidatedDailyRecords).forEach(([dKey, rec]) => {
+    if (!isDateWithinRange(dKey)) return;
     if (rec.isHoliday || (rec as any).status === 'holiday' || (rec as any).status === 'OFF') {
       if (!allHolidaysMap[dKey]) {
         allHolidaysMap[dKey] = {
@@ -677,7 +696,11 @@ export function calculateConsolidatedAttendance({
     swList.forEach(sw => {
       const swDate = sw.date || (sw as any).id;
       const targetClasses: string[] = Array.isArray(sw.targetClasses) ? sw.targetClasses : ['all'];
-      if (swDate && (targetClasses.includes('all') || targetClasses.some(tc => isClassMatch(classId, tc)))) {
+      if (
+        swDate &&
+        isDateWithinRange(swDate) &&
+        (targetClasses.includes('all') || targetClasses.some(tc => isClassMatch(classId, tc)))
+      ) {
         swMap[swDate] = sw;
       }
     });
@@ -725,6 +748,9 @@ export function calculateConsolidatedAttendance({
     '2027-05': { en: 'May 2027', ml: 'മേയ് 2027' },
   };
 
+  const startMonthKey = startDate ? startDate.slice(0, 7) : undefined;
+  const cutoffMonthKey = cutoffDate ? cutoffDate.slice(0, 7) : undefined;
+
   const allCandidateMonths = [
     ...baseAcademicMonths,
     ...extraMonthKeys.map(k => ({
@@ -732,7 +758,11 @@ export function calculateConsolidatedAttendance({
       monthEn: extraMonthNameMap[k]?.en || k,
       monthMl: extraMonthNameMap[k]?.ml || k,
     })),
-  ];
+  ].filter(m => {
+    if (startMonthKey && m.key < startMonthKey) return false;
+    if (cutoffMonthKey && m.key > cutoffMonthKey) return false;
+    return true;
+  });
 
   let totalCalculatedWorking = 0;
   let totalCalculatedAttended = 0;
@@ -740,7 +770,7 @@ export function calculateConsolidatedAttendance({
   const monthlyRecords: ConsolidatedMonthBreakdown[] = allCandidateMonths.map(m => {
     const monthWorkingDayKeys = Object.keys(consolidatedDailyRecords).filter(dayKey => {
       if (!dayKey.startsWith(m.key)) return false;
-      if (cutoffDate && dayKey > cutoffDate) return false;
+      if (!isDateWithinRange(dayKey)) return false;
       const rec = consolidatedDailyRecords[dayKey];
       if (!rec) return false;
       if (isDayHoliday(dayKey)) return false;
@@ -807,41 +837,35 @@ export function calculateConsolidatedAttendance({
     };
   });
 
-  // 7. Resolve consolidated totals matching Teacher Portal
+  // 7. Resolve consolidated totals
+  const hasDateWindowFilter = Boolean(startDate || cutoffDate);
   let finalTotalWorking = totalCalculatedWorking;
   let finalAttended = totalCalculatedAttended;
 
-  // If teacher saved pre-computed totalWorkingDays (e.g. 112)
-  if (rawCfg?.totalWorkingDays && rawCfg.totalWorkingDays > finalTotalWorking) {
-    finalTotalWorking = rawCfg.totalWorkingDays;
-  }
-  // If teacher saved pre-computed studentDaysAttended (e.g. 110)
-  if (rawCfg?.studentDaysAttended?.[studentId] !== undefined) {
-    finalAttended = rawCfg.studentDaysAttended[studentId];
-  } else if (studentAdmissionNo && rawCfg?.studentDaysAttended?.[studentAdmissionNo] !== undefined) {
-    finalAttended = rawCfg.studentDaysAttended[studentAdmissionNo];
-  }
+  if (!hasDateWindowFilter) {
+    // Only apply pre-computed full-year overrides when no date cutoff filter is active
+    if (rawCfg?.totalWorkingDays && rawCfg.totalWorkingDays > finalTotalWorking) {
+      finalTotalWorking = rawCfg.totalWorkingDays;
+    }
+    if (rawCfg?.studentDaysAttended?.[studentId] !== undefined) {
+      finalAttended = rawCfg.studentDaysAttended[studentId];
+    } else if (studentAdmissionNo && rawCfg?.studentDaysAttended?.[studentAdmissionNo] !== undefined) {
+      finalAttended = rawCfg.studentDaysAttended[studentAdmissionNo];
+    }
 
-  // Fallback to studentAttendanceFallback if totals are still unpopulated
-  if (finalTotalWorking === 0 && studentAttendanceFallback?.totalWorkingDays) {
-    finalTotalWorking = studentAttendanceFallback.totalWorkingDays;
-  }
-  if (finalAttended === 0 && studentAttendanceFallback?.daysAttended) {
-    finalAttended = studentAttendanceFallback.daysAttended;
-  }
-
-  // Safety minimum
-  if (finalTotalWorking <= 0) {
-    finalTotalWorking = Math.max(1, finalAttended > 0 ? finalAttended : 112);
-  }
-  if (finalAttended <= 0 && finalTotalWorking > 0) {
-    finalAttended = Math.min(finalTotalWorking, studentAttendanceFallback?.daysAttended ?? finalTotalWorking);
+    // Fallback to studentAttendanceFallback if totals are still unpopulated
+    if (finalTotalWorking === 0 && studentAttendanceFallback?.totalWorkingDays) {
+      finalTotalWorking = studentAttendanceFallback.totalWorkingDays;
+    }
+    if (finalAttended === 0 && studentAttendanceFallback?.daysAttended) {
+      finalAttended = studentAttendanceFallback.daysAttended;
+    }
   }
 
   finalAttended = Math.min(finalTotalWorking, Math.max(0, finalAttended));
   const leavesTaken = Math.max(0, finalTotalWorking - finalAttended);
-  const rateNum = finalTotalWorking > 0 ? Number(((finalAttended / finalTotalWorking) * 100).toFixed(1)) : 100.0;
-  const percentageStr = finalTotalWorking > 0 ? ((finalAttended / finalTotalWorking) * 100).toFixed(1) : '100.0';
+  const rateNum = finalTotalWorking > 0 ? Number(((finalAttended / finalTotalWorking) * 100).toFixed(1)) : 0.0;
+  const percentageStr = finalTotalWorking > 0 ? ((finalAttended / finalTotalWorking) * 100).toFixed(1) : '0.0';
 
   // 8. Recent Logged Activity (top 10 days)
   const allLoggedDates = Array.from(new Set([...Object.keys(consolidatedDailyRecords), ...Object.keys(allHolidaysMap)]));
@@ -877,7 +901,8 @@ export async function fetchConsolidatedStudentAttendance(
   studentId: string,
   studentAdmissionNo?: string,
   cutoffDate?: string,
-  isMl = false
+  isMl = false,
+  startDate?: string
 ): Promise<ConsolidatedStudentAttendanceResult> {
   const configs: ClassAttendanceConfig[] = [];
   const holidays: Record<string, InstitutionHoliday> = {};
@@ -929,6 +954,7 @@ export async function fetchConsolidatedStudentAttendance(
     institutionHolidays: holidays,
     specialWorkingDays: specialDays,
     studentAttendanceFallback: fallbackAttendance,
+    startDate,
     cutoffDate,
     isMl,
   });

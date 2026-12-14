@@ -28,8 +28,8 @@ import {
   Loader2,
   Sun,
   CalendarDays,
-  ArrowLeft,
 } from 'lucide-react';
+import { ParentPageHeader } from './ParentPageHeader';
 
 interface ParentTimetableViewProps {
   student: Student | null;
@@ -194,29 +194,18 @@ export const ParentTimetableView: React.FC<ParentTimetableViewProps> = ({
   return (
     <div className="space-y-4">
       {/* Header Banner */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col gap-3">
-        {/* Row 1: [Clock Icon] "Class Timetable" [ <- Back Button ] */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-              <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
-            </div>
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 font-serif truncate">
-              {isMl ? 'ക്ലാസ് ടൈംടേബിൾ' : 'Class Timetable'}
-            </h2>
-          </div>
-
-          {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0 cursor-pointer transition"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{isMl ? 'ഹോം' : 'Back'}</span>
-            </button>
-          )}
-        </div>
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col gap-3">
+        {/* Standardized Page Header */}
+        <ParentPageHeader
+          icon={Clock}
+          title={isMl ? 'ക്ലാസ് ടൈംടേബിൾ' : 'Class Timetable'}
+          description={
+            isMl
+              ? 'ദൈനംദിന ക്ലാസ് ഷെഡ്യൂളും ആഴ്ചയിലെ വിഷയ വിവരങ്ങളും.'
+              : 'Daily class schedule and weekly subject overview.'
+          }
+          onBack={onBack}
+        />
 
         {/* Row 2 & Row 3: [Current Day & Date Text] above left-aligned [Next Day Preview (After 5 PM)] */}
         <div className="flex flex-col items-start gap-1.5">

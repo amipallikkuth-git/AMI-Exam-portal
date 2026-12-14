@@ -14,13 +14,15 @@ import {
   MinusCircle,
   HelpCircle,
 } from 'lucide-react';
+import { ParentPageHeader } from './ParentPageHeader';
 
 interface Props {
   student?: Student | null;
   onClose?: () => void;
+  onBack?: () => void;
 }
 
-export const HikmaProgressReportCard: React.FC<Props> = ({ student, onClose }) => {
+export const HikmaProgressReportCard: React.FC<Props> = ({ student, onClose, onBack }) => {
   const { lang, institutionSettings } = useAuth();
   const isMl = lang === 'ml';
 
@@ -91,45 +93,59 @@ export const HikmaProgressReportCard: React.FC<Props> = ({ student, onClose }) =
     window.print();
   };
 
+  const headerTitle = isMl ? 'ഹിക്മ മോഡൽ പരീക്ഷ' : 'HIKMA Model Exam';
+  const headerDescription = isMl
+    ? '3 മോഡൽ പരീക്ഷകളുടെ താരതമ്യ പുരോഗതി റിപ്പോർട്ടും മാർക്ക് വിവരങ്ങളും.'
+    : 'Comparative progress report across 3 model exams with scoring breakdown.';
+
   if (!student) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-semibold text-slate-500 shadow-xs">
-        Please select a student profile to view the HIKMA Model Exam report.
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+        <ParentPageHeader
+          icon={Award}
+          title={headerTitle}
+          description={headerDescription}
+          onBack={onBack}
+        />
+        <div className="py-6 text-center text-xs font-semibold text-slate-500">
+          Please select a student profile to view the HIKMA Model Exam report.
+        </div>
       </div>
     );
   }
 
   if (loading) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-semibold text-slate-500 shadow-xs">
-        Loading HIKMA Model Exam comparative report...
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+        <ParentPageHeader
+          icon={Award}
+          title={headerTitle}
+          description={headerDescription}
+          onBack={onBack}
+        />
+        <div className="py-6 text-center text-xs font-semibold text-slate-500">
+          Loading HIKMA Model Exam comparative report...
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="hikma-progress-card bg-white rounded-2xl sm:rounded-3xl border border-emerald-900/20 shadow-md p-4 sm:p-6 space-y-5 print:border-none print:shadow-none print:p-0">
-      {/* Top Banner & Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-100 pb-4">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-800 to-teal-950 text-white flex items-center justify-center shadow-xs shrink-0">
-            <Award className="w-6 h-6 text-amber-300" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-900">
-                {isMl ? 'ഹിക്മ മോഡൽ പരീക്ഷ' : 'HIKMA Model Exam'}
-              </span>
-              <span className="text-slate-300">•</span>
-              <span className="text-[11px] text-slate-500 font-medium">Single General Paper</span>
-            </div>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 mt-0.5">
-              Comparative Progress Report — 3 Models
-            </h2>
-          </div>
-        </div>
+    <div className="hikma-progress-card bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5 print:border-none print:shadow-none print:p-0">
+      {/* Standardized Page Header */}
+      <ParentPageHeader
+        icon={Award}
+        title={headerTitle}
+        description={headerDescription}
+        onBack={onBack}
+      />
 
-        <div className="flex items-center gap-2 print:hidden">
+      {/* Action Strip (Print / Close) */}
+      <div className="flex items-center justify-between gap-2 print:hidden">
+        <span className="text-xs font-semibold text-slate-500">
+          Single General Paper • 3 Models
+        </span>
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handlePrint}

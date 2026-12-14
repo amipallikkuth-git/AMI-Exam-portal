@@ -30,7 +30,7 @@ import { HikmaProgressReportCard } from './HikmaProgressReportCard';
 import { StudyMaterialsView } from './StudyMaterialsView';
 import { PWABottomNav } from '../Common/PWABottomNav';
 import { Footer } from '../Common/Footer';
-import { PlaceholderView } from '../Common/PlaceholderView';
+import { ParentPageHeader } from './ParentPageHeader';
 import { ParentTimetableView } from './ParentTimetableView';
 import { AttendanceBadgeCard } from './AttendanceBadgeCard';
 import { formatTuitionMonths } from '../Admin/FeeManagement';
@@ -237,7 +237,11 @@ export const ParentDashboard: React.FC = () => {
   const [teachers, setTeachers] = useState<AppUser[]>([]);
   const [asyncAttendance, setAsyncAttendance] = useState<ConsolidatedStudentAttendanceResult | null>(null);
 
-  // Consolidated attendance calculated dynamically using the exact same calculation engine as Teacher Portal
+  // Parent Portal Attendance Cutoff Window: Strictly June 1, 2026 to September 30, 2026 (inclusive)
+  const PARENT_ATTENDANCE_START_DATE = '2026-06-01';
+  const PARENT_ATTENDANCE_CUTOFF_DATE = '2026-09-30';
+
+  // Consolidated attendance calculated dynamically strictly up to September 30, 2026
   const studentAttendance = React.useMemo(() => {
     if (!selectedChild) return null;
     return calculateConsolidatedAttendance({
@@ -247,12 +251,13 @@ export const ParentDashboard: React.FC = () => {
       allAttendanceConfigs: attendanceConfigs,
       institutionHolidays,
       specialWorkingDays,
-      studentAttendanceFallback: selectedChild.attendance,
+      startDate: PARENT_ATTENDANCE_START_DATE,
+      cutoffDate: PARENT_ATTENDANCE_CUTOFF_DATE,
       isMl,
     });
   }, [selectedChild, attendanceConfigs, institutionHolidays, specialWorkingDays, isMl]);
 
-  // Real-time asynchronous database query to ensure instant alignment with latest Firestore state
+  // Real-time asynchronous database query strictly bounded to June 2026 - September 30, 2026
   useEffect(() => {
     if (!selectedChild?.id || !selectedChild?.classId) return;
     let isMounted = true;
@@ -260,15 +265,19 @@ export const ParentDashboard: React.FC = () => {
       selectedChild.classId,
       selectedChild.id,
       selectedChild.admissionNo,
-      undefined,
-      isMl
+      PARENT_ATTENDANCE_CUTOFF_DATE,
+      isMl,
+      PARENT_ATTENDANCE_START_DATE
     ).then(res => {
       if (isMounted) setAsyncAttendance(res);
     }).catch(e => console.warn('Real-time consolidated attendance fetch warning:', e));
     return () => { isMounted = false; };
   }, [selectedChild?.id, selectedChild?.classId, isMl]);
 
-  const effectiveAttendance = studentAttendance || asyncAttendance;
+  const effectiveAttendance =
+    Object.keys(attendanceConfigs).length > 0
+      ? studentAttendance || asyncAttendance
+      : asyncAttendance || studentAttendance;
 
   // Notifications State
   const [notifications, setNotifications] = useState<NotificationItem[]>([
@@ -1423,9 +1432,9 @@ export const ParentDashboard: React.FC = () => {
 
                   {/* Card 2: Attendance (Consolidated Dynamic Aggregation) */}
                   {(() => {
-                    const totalWorkingDays = effectiveAttendance?.totalWorkingDays ?? selectedChild?.attendance?.totalWorkingDays ?? 112;
-                    const attendedDays = effectiveAttendance?.attendedDays ?? selectedChild?.attendance?.daysAttended ?? 110;
-                    const percentage = effectiveAttendance?.percentageStr ?? (totalWorkingDays > 0 ? ((attendedDays / totalWorkingDays) * 100).toFixed(1) : '98.2');
+                    const totalWorkingDays = effectiveAttendance?.totalWorkingDays ?? 0;
+                    const attendedDays = effectiveAttendance?.attendedDays ?? 0;
+                    const percentage = effectiveAttendance?.percentageStr ?? '0.0';
 
                     return (
                       <div className="bg-gradient-to-br from-blue-50/70 to-cyan-50/50 rounded-xl p-4 border border-blue-100 flex flex-col justify-between">
@@ -1693,11 +1702,19 @@ export const ParentDashboard: React.FC = () => {
           {/* TAB: DEDICATED INTERNAL ABOUT TAB */}
           {activeTab === 'about' && (
             <div className="space-y-6">
-              {/* Institutional Profile & About Madrasa Section */}
-              <div className="bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-950 text-white rounded-3xl p-6 sm:p-8 shadow-md border border-emerald-800/80 relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-                  <GraduationCap className="w-64 h-64 text-emerald-300" />
-                </div>
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+                <ParentPageHeader
+                  icon={Sparkles}
+                  title={isMl ? 'ഞങ്ങളെക്കുറിച്ച്' : 'About Madrasa'}
+                  description={`Institutional overview, accreditation details, and official channels for ${currentMadrasaNameEn}.`}
+                  onBack={() => setActiveTab('home')}
+                />
+
+                {/* Institutional Profile & About Madrasa Section */}
+                <div className="bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-950 text-white rounded-2xl p-6 sm:p-8 shadow-md border border-emerald-800/80 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
+                    <GraduationCap className="w-64 h-64 text-emerald-300" />
+                  </div>
 
                 <div className="relative z-10 space-y-6">
                   {/* Bismillah Header */}
@@ -1861,6 +1878,7 @@ export const ParentDashboard: React.FC = () => {
                   </div>
                 </div>
               </div>
+              </div>
             </div>
           )}
 
@@ -1875,7 +1893,8 @@ export const ParentDashboard: React.FC = () => {
                   allAttendanceConfigs: attendanceConfigs,
                   institutionHolidays,
                   specialWorkingDays,
-                  studentAttendanceFallback: selectedChild?.attendance,
+                  startDate: PARENT_ATTENDANCE_START_DATE,
+                  cutoffDate: PARENT_ATTENDANCE_CUTOFF_DATE,
                   isMl,
                 });
 
@@ -1890,17 +1909,12 @@ export const ParentDashboard: React.FC = () => {
                   <div className="space-y-6">
                     {/* Header Card with 4 Stat Cards & Attendance Badge */}
                     <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
-                      <div className="border-b border-slate-100 pb-4">
-                        <div className="flex items-center gap-2">
-                          <CalendarCheck className="w-5 h-5 text-emerald-800" />
-                          <h2 className="text-base sm:text-lg font-bold text-slate-900">
-                            {isMl ? 'ഹാജർ നിലവാര രേഖ' : 'Student Attendance Record'}
-                          </h2>
-                        </div>
-                        <p className="text-xs text-slate-500 mt-1">
-                          Comprehensive attendance history and daily presence record.
-                        </p>
-                      </div>
+                      <ParentPageHeader
+                        icon={CalendarCheck}
+                        title={isMl ? 'ഹാജർ നിലവാര രേഖ' : 'Student Attendance Record'}
+                        description="Comprehensive attendance history and daily presence record."
+                        onBack={() => setActiveTab('home')}
+                      />
 
                       {/* 4 Stat Cards in a 2x2 Grid */}
                       <div className="grid grid-cols-2 gap-3 pt-5 text-xs">
@@ -1949,7 +1963,7 @@ export const ParentDashboard: React.FC = () => {
                     <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                       <div className="p-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
                         <h3 className="text-sm font-bold text-slate-900">
-                          {isMl ? 'മാസ തിരിച്ചുള്ള ഹാജർ നിലവാരം (2026–2027)' : 'Month-wise Attendance Breakdown (2026–2027)'}
+                          {isMl ? 'മാസ തിരിച്ചുള്ള ഹാജർ നിലവാരം (ജൂൺ – സെപ്റ്റംബർ 2026)' : 'Month-wise Attendance Breakdown (June – September 2026)'}
                         </h3>
                         <span className="text-xs text-slate-500">Official Institution Records</span>
                       </div>
@@ -2039,21 +2053,12 @@ export const ParentDashboard: React.FC = () => {
             <div className="space-y-6">
               {/* Verification Gate Card */}
               <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs print:hidden space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-                          <Award className="w-5 h-5 text-emerald-700" />
-                        </div>
-                        <div>
-                          <h3 className="text-base font-bold text-slate-900">
-                            View Examination Result
-                          </h3>
-                          <p className="text-xs text-slate-500">
-                            Select an examination and enter student details to view results.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
+                    <ParentPageHeader
+                      icon={Award}
+                      title="View Examination Result"
+                      description="Select an examination and enter student details to view results."
+                      onBack={() => setActiveTab('home')}
+                    />
 
                     <form onSubmit={handleVerifyAndFetchResult} className="space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -2215,7 +2220,10 @@ export const ParentDashboard: React.FC = () => {
           {/* Standalone Primary Tab: HIKMA Model Exam */}
           {activeTab === 'hikma_exam' && (
             <div className="space-y-4">
-              <HikmaProgressReportCard student={activeChild} />
+              <HikmaProgressReportCard
+                student={activeChild}
+                onBack={() => setActiveTab('home')}
+              />
             </div>
           )}
 
@@ -2292,30 +2300,44 @@ export const ParentDashboard: React.FC = () => {
 
                 return (
                   <div className="space-y-6">
-                    {/* Summary KPI Strip */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
-                      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-                        <span className="text-[11px] font-bold text-slate-500 uppercase block">Tuition Installments Settled</span>
-                        <span className="text-2xl font-black text-emerald-900 font-mono mt-1 block">
-                          {settledMonthsCount} / 12 Months
-                        </span>
-                        <span className="text-[10px] text-slate-400">Academic Year 2026–2027</span>
-                      </div>
+                    {/* Standardized Header & Summary KPI Card */}
+                    <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+                      <ParentPageHeader
+                        icon={CreditCard}
+                        title={isMl ? 'ഫീസ് & രസീതുകൾ' : 'Fees'}
+                        description={
+                          isMl
+                            ? 'ട്യൂഷൻ ഫീസ്, സ്പെഷ്യൽ ഫീസുകൾ, ഔദ്യോഗിക രസീതുകൾ എന്നിവ പരിശോധിക്കുക.'
+                            : 'Track tuition installments, special fees, and official payment receipts.'
+                        }
+                        onBack={() => setActiveTab('home')}
+                      />
 
-                      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-                        <span className="text-[11px] font-bold text-slate-500 uppercase block">Total Fees Paid</span>
-                        <span className="text-2xl font-black text-slate-900 font-mono mt-1 block">
-                          ₹{totalPaidAmount.toLocaleString('en-IN')}
-                        </span>
-                        <span className="text-[10px] text-slate-400">Tuition + Special &amp; Exam Funds</span>
-                      </div>
+                      {/* Summary KPI Strip */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
+                        <div className="bg-slate-50/70 p-4 rounded-xl border border-slate-200">
+                          <span className="text-[11px] font-bold text-slate-500 uppercase block">Tuition Installments Settled</span>
+                          <span className="text-2xl font-black text-emerald-900 font-mono mt-1 block">
+                            {settledMonthsCount} / 12 Months
+                          </span>
+                          <span className="text-[10px] text-slate-400">Academic Year 2026–2027</span>
+                        </div>
 
-                      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-                        <span className="text-[11px] font-bold text-slate-500 uppercase block">Official Receipts</span>
-                        <span className="text-2xl font-black text-purple-900 font-mono mt-1 block">
-                          {childPayments.length} Receipts
-                        </span>
-                        <span className="text-[10px] text-slate-400">Issued by Madrasa Office</span>
+                        <div className="bg-slate-50/70 p-4 rounded-xl border border-slate-200">
+                          <span className="text-[11px] font-bold text-slate-500 uppercase block">Total Fees Paid</span>
+                          <span className="text-2xl font-black text-slate-900 font-mono mt-1 block">
+                            ₹{totalPaidAmount.toLocaleString('en-IN')}
+                          </span>
+                          <span className="text-[10px] text-slate-400">Tuition + Special &amp; Exam Funds</span>
+                        </div>
+
+                        <div className="bg-slate-50/70 p-4 rounded-xl border border-slate-200">
+                          <span className="text-[11px] font-bold text-slate-500 uppercase block">Official Receipts</span>
+                          <span className="text-2xl font-black text-purple-900 font-mono mt-1 block">
+                            {childPayments.length} Receipts
+                          </span>
+                          <span className="text-[10px] text-slate-400">Issued by Madrasa Office</span>
+                        </div>
                       </div>
                     </div>
 
@@ -2613,36 +2635,29 @@ export const ParentDashboard: React.FC = () => {
           {activeTab === 'news' && (
             <div className="space-y-6">
               <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <Newspaper className="w-5 h-5 text-emerald-800" />
-                      <h2 className="text-base sm:text-lg font-bold text-slate-900">
-                        {isMl ? 'മദ്റസ വാർത്തകളും സർക്കുലറുകളും' : 'Madrasa News & Announcements'}
-                      </h2>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Official circulars, academic notices, and fest announcements from {currentMadrasaNameEn}
-                    </p>
-                  </div>
+                <ParentPageHeader
+                  icon={Newspaper}
+                  title={isMl ? 'മദ്റസ വാർത്തകളും സർക്കുലറുകളും' : 'Madrasa News & Announcements'}
+                  description={`Official circulars, academic notices, and fest announcements from ${currentMadrasaNameEn}.`}
+                  onBack={() => setActiveTab('home')}
+                />
 
-                  {/* Filter Pills */}
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                    {(['all', 'academic', 'events', 'general'] as const).map(tabKey => (
-                      <button
-                        key={tabKey}
-                        type="button"
-                        onClick={() => setNewsFilter(tabKey)}
-                        className={`px-3 py-1 text-xs font-semibold rounded-lg transition capitalize cursor-pointer ${
-                          newsFilter === tabKey
-                            ? 'bg-emerald-800 text-white'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                        }`}
-                      >
-                        {tabKey}
-                      </button>
-                    ))}
-                  </div>
+                {/* Filter Pills */}
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-4">
+                  {(['all', 'academic', 'events', 'general'] as const).map(tabKey => (
+                    <button
+                      key={tabKey}
+                      type="button"
+                      onClick={() => setNewsFilter(tabKey)}
+                      className={`px-3 py-1 text-xs font-semibold rounded-lg transition capitalize cursor-pointer ${
+                        newsFilter === tabKey
+                          ? 'bg-emerald-800 text-white'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
+                    >
+                      {tabKey}
+                    </button>
+                  ))}
                 </div>
 
                 {/* News Cards Feed */}
@@ -2697,28 +2712,21 @@ export const ParentDashboard: React.FC = () => {
           {activeTab === 'notification' && (
             <div className="space-y-6">
               <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <Bell className="w-5 h-5 text-emerald-800" />
-                      <h2 className="text-base sm:text-lg font-bold text-slate-900">
-                        {isMl ? 'അറിയിപ്പുകളും സന്ദേശങ്ങളും' : 'Notification Center & Alerts'}
-                      </h2>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Real-time alerts, circular notices, and fee receipts for your child
-                    </p>
-                  </div>
+                <ParentPageHeader
+                  icon={Bell}
+                  title={isMl ? 'അറിയിപ്പുകളും സന്ദേശങ്ങളും' : 'Notification Center & Alerts'}
+                  description="Real-time alerts, circular notices, and fee receipts for your child."
+                  onBack={() => setActiveTab('home')}
+                />
 
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setNotifications(prev => prev.map(n => ({ ...n, read: true })))}
-                      className="px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 border border-emerald-300 rounded-lg transition cursor-pointer"
-                    >
-                      {isMl ? 'എല്ലാം വായിച്ചതായി അടയാളപ്പെടുത്തുക' : 'Mark All as Read'}
-                    </button>
-                  </div>
+                <div className="flex items-center justify-end pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setNotifications(prev => prev.map(n => ({ ...n, read: true })))}
+                    className="px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 border border-emerald-300 rounded-lg transition cursor-pointer"
+                  >
+                    {isMl ? 'എല്ലാം വായിച്ചതായി അടയാളപ്പെടുത്തുക' : 'Mark All as Read'}
+                  </button>
                 </div>
 
                 {/* Notifications List */}
@@ -2804,17 +2812,12 @@ export const ParentDashboard: React.FC = () => {
           {activeTab === 'contact' && (
             <div className="space-y-6">
               <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-6">
-                <div className="border-b border-slate-100 pb-4">
-                  <div className="flex items-center gap-2">
-                    <PhoneCall className="w-5 h-5 text-emerald-800" />
-                    <h2 className="text-base sm:text-lg font-bold text-slate-900">
-                      {isMl ? 'മദ്റസ ഓഫീസ് ബന്ധപ്പെടാനുള്ള വിവരങ്ങൾ' : 'Madrasa Contact & Helpdesk'}
-                    </h2>
-                  </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Reach out to the Principal and administration for admissions, fees, and examination inquiries
-                  </p>
-                </div>
+                <ParentPageHeader
+                  icon={PhoneCall}
+                  title={isMl ? 'മദ്റസ ഓഫീസ് ബന്ധപ്പെടാനുള്ള വിവരങ്ങൾ' : 'Madrasa Contact & Helpdesk'}
+                  description="Reach out to the Principal and administration for admissions, fees, and examination inquiries."
+                  onBack={() => setActiveTab('home')}
+                />
 
                 {/* Primary Madrasa Contact Card */}
                 <div className="bg-gradient-to-r from-emerald-950 to-emerald-900 text-white rounded-2xl p-6 relative overflow-hidden shadow-sm">
@@ -3043,12 +3046,52 @@ export const ParentDashboard: React.FC = () => {
 
           {/* TAB: QUIZ (Placeholder) */}
           {activeTab === 'quiz' && (
-            <PlaceholderView type="quiz" onBack={() => setActiveTab('home')} />
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-6">
+              <ParentPageHeader
+                icon={HelpCircle}
+                title={isMl ? 'ക്വിസ്' : 'Quiz'}
+                description="Quiz modules and online assessments will be published here."
+                onBack={() => setActiveTab('home')}
+              />
+              <div className="py-10 text-center space-y-2">
+                <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-[#0B5D3B] flex items-center justify-center mx-auto">
+                  <HelpCircle className="w-7 h-7" />
+                </div>
+                <p className="text-sm font-semibold text-slate-700">
+                  {isMl ? 'ക്വിസ് ഉടൻ ലഭ്യമാകും' : 'No quizzes published yet'}
+                </p>
+                <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+                  {isMl
+                    ? 'പുതിയ ക്വിസ് മൊഡ്യൂളുകളും ഓൺലൈൻ മൂല്യനിർണ്ണയങ്ങളും ഇവിടെ ലഭ്യമാകുന്നതാണ്.'
+                    : 'Quiz modules and online assessments will appear here once published by the Madrasa.'}
+                </p>
+              </div>
+            </div>
           )}
 
           {/* TAB: LMS (Placeholder) */}
           {activeTab === 'lms' && (
-            <PlaceholderView type="lms" onBack={() => setActiveTab('home')} />
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-6">
+              <ParentPageHeader
+                icon={GraduationCap}
+                title="LMS"
+                description="Learning Management System content will be published here."
+                onBack={() => setActiveTab('home')}
+              />
+              <div className="py-10 text-center space-y-2">
+                <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-[#0B5D3B] flex items-center justify-center mx-auto">
+                  <GraduationCap className="w-7 h-7" />
+                </div>
+                <p className="text-sm font-semibold text-slate-700">
+                  {isMl ? 'LMS ഉള്ളടക്കം ഉടൻ ലഭ്യമാകും' : 'No LMS modules published yet'}
+                </p>
+                <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+                  {isMl
+                    ? 'ഡിജിറ്റൽ പാഠങ്ങളും പഠന വിഭവങ്ങളും മദ്റസ പ്രസിദ്ധീകരിക്കുമ്പോൾ ഇവിടെ ലഭ്യമാകും.'
+                    : 'Learning Management System lessons and coursework will appear here once published.'}
+                </p>
+              </div>
+            </div>
           )}
 
           {/* MODAL: VIEW DETAILED NEWS / CIRCULAR */}
