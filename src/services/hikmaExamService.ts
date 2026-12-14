@@ -377,27 +377,85 @@ export async function getHikmaUnifiedClassRecords(
 }
 
 /**
- * Fetches single student's HIKMA marks across Model 1, Model 2, and Model 3.
+ * Fetches single student's live HIKMA marks across Model 1, Model 2, and Model 3
+ * strictly from Firestore (no local seed/mock data fallback).
  */
 export async function getHikmaStudentComparativeMarks(
-  student: Student,
-  classStudents: Student[] = []
+  student: Student
 ): Promise<{
-  model_1: HikmaStudentMark;
-  model_2: HikmaStudentMark;
-  model_3: HikmaStudentMark;
+  model_1?: HikmaStudentMark;
+  model_2?: HikmaStudentMark;
+  model_3?: HikmaStudentMark;
 }> {
-  const unified = await getHikmaUnifiedClassRecords(student.classId, classStudents.length ? classStudents : [student]);
+  const result: {
+    model_1?: HikmaStudentMark;
+    model_2?: HikmaStudentMark;
+    model_3?: HikmaStudentMark;
+  } = {};
 
-  const m1 = unified.model_1.studentMarks[student.id] || generateSeedMarksForStudent(student, 'model_1', unified.model_1.maxMarks);
-  const m2 = unified.model_2.studentMarks[student.id] || generateSeedMarksForStudent(student, 'model_2', unified.model_2.maxMarks);
-  const m3 = unified.model_3.studentMarks[student.id] || generateSeedMarksForStudent(student, 'model_3', unified.model_3.maxMarks);
+  if (!student || !db || isFirestoreQuotaExhausted()) {
+    return result;
+  }
 
-  return {
-    model_1: m1,
-    model_2: m2,
-    model_3: m3,
-  };
+  // Candidate class IDs (schoolClass grade key if present, plus student's classId)
+  const candidateClassIds: string[] = [];
+  if (student.schoolClass) {
+    const cleanSc = student.schoolClass.trim();
+    if (cleanSc && !candidateClassIds.includes(cleanSc)) {
+      candidateClassIds.push(cleanSc);
+    }
+    const gradeMatch = cleanSc.match(/\d+/);
+    if (gradeMatch) {
+      const clsKey = `cls_${gradeMatch[0]}`;
+      if (!candidateClassIds.includes(clsKey)) {
+        candidateClassIds.push(clsKey);
+      }
+    }
+  }
+  if (student.classId && !candidateClassIds.includes(student.classId)) {
+    candidateClassIds.push(student.classId);
+  }
+
+  if (candidateClassIds.length === 0) {
+    return result;
+  }
+
+  const modelIds: HikmaModelId[] = ['model_1', 'model_2', 'model_3'];
+
+  await Promise.all(
+    modelIds.map(async modelId => {
+      for (const clsId of candidateClassIds) {
+        try {
+          const docRef = doc(db, 'hikma_model_records', `${clsId}_${modelId}`);
+          const snap = await getDoc(docRef);
+          if (!snap.exists()) continue;
+
+          const data = snap.data() as HikmaClassModelRecord;
+          if (!data || !data.studentMarks) continue;
+
+          // Match strictly by student.id or admissionNo
+          const directMark = data.studentMarks[student.id];
+          const matchedMark =
+            directMark ||
+            Object.values(data.studentMarks).find(
+              m =>
+                m &&
+                ((student.id && m.studentId === student.id) ||
+                  (student.admissionNo && m.admissionNo === student.admissionNo))
+            );
+
+          if (matchedMark) {
+            result[modelId] = matchedMark;
+            break;
+          }
+        } catch (e) {
+          console.warn(`Firestore fetch failed for HIKMA ${clsId}_${modelId}:`, e);
+        }
+      }
+    })
+  );
+
+  return result;
 }
 
 /**

@@ -31,28 +31,43 @@ export const HikmaProgressReportCard: React.FC<Props> = ({ student, onClose, onB
     model_1?: HikmaStudentMark;
     model_2?: HikmaStudentMark;
     model_3?: HikmaStudentMark;
-  }>({});
+  } | null>(null);
 
   useEffect(() => {
     let isMounted = true;
     if (!student) {
+      setData(null);
       setLoading(false);
       return;
     }
     setLoading(true);
+    setData(null);
 
-    getHikmaStudentComparativeMarks(student).then(res => {
-      if (!isMounted) return;
-      setData(res);
-      setLoading(false);
-    });
+    getHikmaStudentComparativeMarks(student)
+      .then(res => {
+        if (!isMounted) return;
+        const hasAny = Boolean(res.model_1 || res.model_2 || res.model_3);
+        setData(hasAny ? res : null);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!isMounted) return;
+        setData(null);
+        setLoading(false);
+      });
 
     const handleUpdate = () => {
       if (!student) return;
-      getHikmaStudentComparativeMarks(student).then(res => {
-        if (!isMounted) return;
-        setData(res);
-      });
+      getHikmaStudentComparativeMarks(student)
+        .then(res => {
+          if (!isMounted) return;
+          const hasAny = Boolean(res.model_1 || res.model_2 || res.model_3);
+          setData(hasAny ? res : null);
+        })
+        .catch(() => {
+          if (!isMounted) return;
+          setData(null);
+        });
     };
 
     window.addEventListener('hikma_exam_updated', handleUpdate);
@@ -62,15 +77,19 @@ export const HikmaProgressReportCard: React.FC<Props> = ({ student, onClose, onB
     };
   }, [student]);
 
-  const m1 = data.model_1;
-  const m2 = data.model_2;
-  const m3 = data.model_3;
+  const m1 = data?.model_1;
+  const m2 = data?.model_2;
+  const m3 = data?.model_3;
+  const hasLiveResults = Boolean(m1 || m2 || m3);
 
-  // Comparison metrics between models
+  // Comparison metrics between live published models
   const diff1to2 = m1 && m2 && !m1.isAbsent && !m2.isAbsent ? m2.grandTotal - m1.grandTotal : 0;
   const diff2to3 = m2 && m3 && !m2.isAbsent && !m3.isAbsent ? m3.grandTotal - m2.grandTotal : 0;
 
-  const totalMaxMarks = (m1?.maxMarks || 50) + (m2?.maxMarks || 50) + (m3?.maxMarks || 50);
+  const totalMaxMarks =
+    (m1 ? m1.maxMarks || 50 : 0) +
+    (m2 ? m2.maxMarks || 50 : 0) +
+    (m3 ? m3.maxMarks || 50 : 0);
   const totalGrandMarks =
     (m1 && !m1.isAbsent ? m1.grandTotal : 0) +
     (m2 && !m2.isAbsent ? m2.grandTotal : 0) +
@@ -98,33 +117,43 @@ export const HikmaProgressReportCard: React.FC<Props> = ({ student, onClose, onB
     ? '3 മോഡൽ പരീക്ഷകളുടെ താരതമ്യ പുരോഗതി റിപ്പോർട്ടും മാർക്ക് വിവരങ്ങളും.'
     : 'Comparative progress report across 3 model exams with scoring breakdown.';
 
-  if (!student) {
+  if (loading) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-6">
         <ParentPageHeader
           icon={Award}
           title={headerTitle}
           description={headerDescription}
           onBack={onBack}
         />
-        <div className="py-6 text-center text-xs font-semibold text-slate-500">
-          Please select a student profile to view the HIKMA Model Exam report.
+        <div className="py-10 text-center text-xs font-semibold text-slate-500">
+          Loading HIKMA Model Exam report...
         </div>
       </div>
     );
   }
 
-  if (loading) {
+  if (!student || !hasLiveResults) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-6">
         <ParentPageHeader
           icon={Award}
           title={headerTitle}
           description={headerDescription}
           onBack={onBack}
         />
-        <div className="py-6 text-center text-xs font-semibold text-slate-500">
-          Loading HIKMA Model Exam comparative report...
+        <div className="py-10 text-center space-y-2">
+          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-[#0B5D3B] flex items-center justify-center mx-auto">
+            <Award className="w-7 h-7" />
+          </div>
+          <p className="text-sm font-semibold text-slate-700">
+            No Hikma Result Published yet
+          </p>
+          <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+            {isMl
+              ? 'ഹിക്മ മോഡൽ പരീക്ഷാ ഫലങ്ങൾ മദ്റസ പ്രസിദ്ധീകരിക്കുമ്പോൾ ഇവിടെ ലഭ്യമാകുന്നതാണ്.'
+              : 'HIKMA Model Exam results will appear here once published by the Madrasa.'}
+          </p>
         </div>
       </div>
     );
@@ -140,30 +169,25 @@ export const HikmaProgressReportCard: React.FC<Props> = ({ student, onClose, onB
         onBack={onBack}
       />
 
-      {/* Action Strip (Print / Close) */}
-      <div className="flex items-center justify-between gap-2 print:hidden">
-        <span className="text-xs font-semibold text-slate-500">
-          Single General Paper • 3 Models
-        </span>
-        <div className="flex items-center gap-2">
+      {/* Action Strip (Print / Close) — shown only when live results exist */}
+      <div className="flex items-center justify-end gap-2 print:hidden">
+        <button
+          type="button"
+          onClick={handlePrint}
+          className="px-3.5 py-1.5 text-xs font-bold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <Printer className="w-4 h-4" />
+          <span>Print Report</span>
+        </button>
+        {onClose && (
           <button
             type="button"
-            onClick={handlePrint}
-            className="px-3.5 py-1.5 text-xs font-bold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+            onClick={onClose}
+            className="px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer"
           >
-            <Printer className="w-4 h-4" />
-            <span>Print Report</span>
+            Close
           </button>
-          {onClose && (
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer"
-            >
-              Close
-            </button>
-          )}
-        </div>
+        )}
       </div>
 
       {/* Student Details Strip */}

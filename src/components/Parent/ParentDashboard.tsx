@@ -12,7 +12,7 @@ import {
   ClassAttendanceConfig,
   NewsItem,
   NotificationItem,
-  DEFAULT_NEWS_ITEMS,
+  AppNotification,
   InstitutionHoliday,
   SpecialWorkingDay,
   isClassMatch,
@@ -73,8 +73,9 @@ import {
   Facebook,
   Youtube,
 } from 'lucide-react';
-import { collection } from 'firebase/firestore';
+import { collection, query, orderBy, limit } from 'firebase/firestore';
 import { db, safeOnSnapshot, isFirestoreQuotaExhausted } from '../../services/firebase';
+import { markNotificationAsRead } from '../../services/notificationService';
 
 export type ParentPortalTab =
   | 'home'
@@ -279,52 +280,11 @@ export const ParentDashboard: React.FC = () => {
       ? studentAttendance || asyncAttendance
       : asyncAttendance || studentAttendance;
 
-  // Notifications State
-  const [notifications, setNotifications] = useState<NotificationItem[]>([
-    {
-      id: 'n-1',
-      titleEn: 'Exam Register Number Assigned',
-      titleMl: 'പരീക്ഷാ രജിസ്റ്റർ നമ്പർ നൽകി',
-      descEn: 'Official Examination Register Number has been allocated for Half-Yearly Examination 2026–2027.',
-      descMl: '2026-2027 അർദ്ധവാർഷിക പരീക്ഷയ്ക്കുള്ള പരീക്ഷാ രജിസ്റ്റർ നമ്പർ നൽകിയിട്ടുണ്ട്.',
-      time: '2 hours ago',
-      type: 'exam',
-      read: false,
-    },
-    {
-      id: 'n-2',
-      titleEn: 'Fee Payment Ledger Updated',
-      titleMl: 'ഫീസ് രസീത് തയ്യാറായി',
-      descEn: 'Tuition installment fee payment recorded. Official receipt is available in the Fees tab.',
-      descMl: 'ട്യൂഷൻ ഫീസ് പേയ്മെന്റ് രേഖപ്പെടുത്തിയിട്ടുണ്ട്. ഡിജിറ്റൽ രസീത് ഫീസ് വിഭാഗത്തിൽ ലഭ്യമാണ്.',
-      time: '1 day ago',
-      type: 'fee',
-      read: false,
-    },
-    {
-      id: 'n-3',
-      titleEn: 'Valuation & Progress Card Update',
-      titleMl: 'പുരോഗതി രേഖ പരിശോധന പൂർത്തിയായി',
-      descEn: 'Evaluation scores and teacher remarks have been verified by Principal Aslam TK.',
-      descMl: 'പ്രിൻസിപ്പൽ അസ്‌ലം ടി.കെ. പരിശോധിച്ചു അംഗീകരിച്ച പുരോഗതി രേഖ പ്രോഗ്രസ്സ് റിപ്പോർട്ട് കാർഡിൽ കാണാം.',
-      time: '3 days ago',
-      type: 'academic',
-      read: true,
-    },
-    {
-      id: 'n-4',
-      titleEn: 'Madrasa Holiday Announcement',
-      titleMl: 'മദ്റസ അവധി അറിയിപ്പ്',
-      descEn: 'Madrasa will remain closed on second Saturday as per the academic calendar.',
-      descMl: 'വിദ്യാഭ്യാസ ബോർഡ് കലണ്ടർ പ്രകാരം രണ്ടാം ശനിയാഴ്ച മദ്റസയ്ക്ക് അവധിയായിരിക്കും.',
-      time: '1 week ago',
-      type: 'circular',
-      read: true,
-    },
-  ]);
+  // Notifications State — strictly live Firestore data, no hardcoded defaults
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
 
-  // News State
-  const [newsList, setNewsList] = useState<NewsItem[]>(DEFAULT_NEWS_ITEMS);
+  // News State — strictly live Firestore data, no hardcoded defaults
+  const [newsList, setNewsList] = useState<NewsItem[]>([]);
   const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
   const [newsFilter, setNewsFilter] = useState<'all' | 'academic' | 'events' | 'general'>('all');
 
@@ -595,20 +555,74 @@ export const ParentDashboard: React.FC = () => {
       console.warn('Real-time specialWorkingDays listener error in ParentDashboard:', e);
     }
 
-    // 5. Real-time Firestore listener for news & announcements
+    // 5. Real-time Firestore listener for news & announcements (strictly live data)
     try {
       const unsubNews = safeOnSnapshot(collection(db, 'news'), snapshot => {
-        if (!snapshot.empty) {
-          const remoteNews = snapshot.docs.map(d => ({ ...d.data(), id: d.id } as NewsItem));
-          const existingIds = new Set(remoteNews.map(n => n.id));
-          const combined = [...remoteNews, ...DEFAULT_NEWS_ITEMS.filter(n => !existingIds.has(n.id))];
-          combined.sort((a, b) => new Date(b.createdAt || b.date).getTime() - new Date(a.createdAt || a.date).getTime());
-          setNewsList(combined);
-        }
+        const remoteNews = snapshot.docs.map(d => ({ ...d.data(), id: d.id } as NewsItem));
+        remoteNews.sort(
+          (a, b) => new Date(b.createdAt || b.date || 0).getTime() - new Date(a.createdAt || a.date || 0).getTime()
+        );
+        setNewsList(remoteNews);
       });
       unsubs.push(unsubNews);
     } catch (e) {
       console.error('Real-time news listener error in ParentDashboard:', e);
+    }
+
+    // 5b. Real-time Firestore listener for notifications (strictly live data)
+    try {
+      const notifQuery = query(
+        collection(db, 'notifications'),
+        orderBy('createdAt', 'desc'),
+        limit(50)
+      );
+      const unsubNotifs = safeOnSnapshot(notifQuery, snapshot => {
+        const parentStudentIds = Array.isArray((user as any)?.studentIds)
+          ? ((user as any).studentIds as string[])
+          : [];
+
+        const liveNotifs: NotificationItem[] = snapshot.docs
+          .map(d => ({ id: d.id, ...d.data() } as AppNotification))
+          .filter(n => {
+            if (n.targetRole === 'admin' || n.targetRole === 'teacher') return false;
+            if (n.studentId && parentStudentIds.length > 0) {
+              return parentStudentIds.includes(n.studentId);
+            }
+            return true;
+          })
+          .map(n => {
+            const mappedType: NotificationItem['type'] =
+              n.type === 'results_published'
+                ? 'exam'
+                : n.type === 'absent' || n.type === 'marks_pending' || n.type === 'marks_unlocked'
+                ? 'academic'
+                : 'circular';
+
+            const formattedTime = n.createdAt
+              ? new Date(n.createdAt).toLocaleDateString('en-GB', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                })
+              : '';
+
+            return {
+              id: n.id,
+              titleEn: n.title || '',
+              titleMl: n.titleMl || n.title || '',
+              descEn: n.body || '',
+              descMl: n.bodyMl || n.body || '',
+              time: formattedTime,
+              type: mappedType,
+              read: Boolean(user?.id && Array.isArray(n.readBy) && n.readBy.includes(user.id)),
+            };
+          });
+
+        setNotifications(liveNotifs);
+      });
+      unsubs.push(unsubNotifs);
+    } catch (e) {
+      console.warn('Real-time notifications listener error in ParentDashboard:', e);
     }
 
     // 6. Real-time Firestore listener for teachers
@@ -2661,49 +2675,75 @@ export const ParentDashboard: React.FC = () => {
                 </div>
 
                 {/* News Cards Feed */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-5">
-                  {newsList
-                    .filter(item => newsFilter === 'all' || item.categoryEn.toLowerCase() === newsFilter)
-                    .map(item => (
-                      <div
-                        key={item.id}
-                        className="p-5 rounded-2xl border border-slate-200 bg-white hover:border-emerald-300 hover:shadow-xs transition flex flex-col justify-between"
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2 mb-2">
-                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                              {isMl ? item.categoryMl : item.categoryEn}
-                            </span>
-                            <span className="text-[11px] font-mono text-slate-400">
-                              {item.date}
-                            </span>
+                {(() => {
+                  const filteredNews = newsList.filter(
+                    item => newsFilter === 'all' || (item.categoryEn || '').toLowerCase() === newsFilter
+                  );
+
+                  if (filteredNews.length === 0) {
+                    return (
+                      <div className="py-10 text-center space-y-2">
+                        <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-[#0B5D3B] flex items-center justify-center mx-auto">
+                          <Newspaper className="w-7 h-7" />
+                        </div>
+                        <p className="text-sm font-semibold text-slate-700">
+                          {isMl
+                            ? 'വാർത്തകളും അറിയിപ്പുകളും ഒന്നും പ്രസിദ്ധീകരിച്ചിട്ടില്ല.'
+                            : 'No news or announcements published yet.'}
+                        </p>
+                        <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+                          {isMl
+                            ? 'മദ്റസയിൽ നിന്നുള്ള ഔദ്യോഗിക വാർത്തകളും സർക്കുലറുകളും പ്രസിദ്ധീകരിക്കുമ്പോൾ ഇവിടെ ലഭ്യമാകും.'
+                            : 'Official circulars, academic notices, and announcements will appear here once published.'}
+                        </p>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-5">
+                      {filteredNews.map(item => (
+                        <div
+                          key={item.id}
+                          className="p-5 rounded-2xl border border-slate-200 bg-white hover:border-emerald-300 hover:shadow-xs transition flex flex-col justify-between"
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-2 mb-2">
+                              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                {isMl ? item.categoryMl : item.categoryEn}
+                              </span>
+                              <span className="text-[11px] font-mono text-slate-400">
+                                {item.date}
+                              </span>
+                            </div>
+
+                            <h3 className="font-bold text-slate-900 text-sm leading-snug">
+                              {isMl ? item.titleMl : item.titleEn}
+                            </h3>
+
+                            <p className="text-xs text-slate-500 mt-2 leading-relaxed">
+                              {isMl ? item.summaryMl : item.summaryEn}
+                            </p>
                           </div>
 
-                          <h3 className="font-bold text-slate-900 text-sm leading-snug">
-                            {isMl ? item.titleMl : item.titleEn}
-                          </h3>
-
-                          <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-                            {isMl ? item.summaryMl : item.summaryEn}
-                          </p>
+                          <div className="pt-4 mt-3 border-t border-slate-100 flex items-center justify-between">
+                            <span className="text-[11px] text-slate-400 font-medium">
+                              By {item.author}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedNews(item as any)}
+                              className="text-xs font-bold text-emerald-800 hover:text-emerald-950 flex items-center gap-1 cursor-pointer"
+                            >
+                              <span>Read More</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </div>
-
-                        <div className="pt-4 mt-3 border-t border-slate-100 flex items-center justify-between">
-                          <span className="text-[11px] text-slate-400 font-medium">
-                            By {item.author}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedNews(item as any)}
-                            className="text-xs font-bold text-emerald-800 hover:text-emerald-950 flex items-center gap-1 cursor-pointer"
-                          >
-                            <span>Read More</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                </div>
+                      ))}
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           )}
@@ -2719,91 +2759,123 @@ export const ParentDashboard: React.FC = () => {
                   onBack={() => setActiveTab('home')}
                 />
 
-                <div className="flex items-center justify-end pt-3">
-                  <button
-                    type="button"
-                    onClick={() => setNotifications(prev => prev.map(n => ({ ...n, read: true })))}
-                    className="px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 border border-emerald-300 rounded-lg transition cursor-pointer"
-                  >
-                    {isMl ? 'എല്ലാം വായിച്ചതായി അടയാളപ്പെടുത്തുക' : 'Mark All as Read'}
-                  </button>
-                </div>
+                {notifications.length > 0 && (
+                  <div className="flex items-center justify-end pt-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+                        if (user?.id) {
+                          notifications.forEach(n => {
+                            if (!n.read) {
+                              markNotificationAsRead(n.id, user.id).catch(() => {});
+                            }
+                          });
+                        }
+                      }}
+                      className="px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 border border-emerald-300 rounded-lg transition cursor-pointer"
+                    >
+                      {isMl ? 'എല്ലാം വായിച്ചതായി അടയാളപ്പെടുത്തുക' : 'Mark All as Read'}
+                    </button>
+                  </div>
+                )}
 
                 {/* Notifications List */}
-                <div className="divide-y divide-slate-100 pt-2">
-                  {notifications.map(notif => (
-                    <div
-                      key={notif.id}
-                      onClick={() => setNotifications(prev => prev.map(n => n.id === notif.id ? { ...n, read: true } : n))}
-                      className={`p-4 rounded-xl transition flex items-start justify-between gap-3 cursor-pointer ${
-                        notif.read ? 'bg-white hover:bg-slate-50' : 'bg-emerald-50/50 hover:bg-emerald-50'
-                      }`}
-                    >
-                      <div className="flex items-start gap-3">
-                        <div
-                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
-                            notif.type === 'exam'
-                              ? 'bg-amber-100 text-amber-800'
-                              : notif.type === 'fee'
-                              ? 'bg-purple-100 text-purple-800'
-                              : 'bg-emerald-100 text-emerald-800'
-                          }`}
-                        >
-                          {notif.type === 'exam' ? (
-                            <Award className="w-4 h-4" />
-                          ) : notif.type === 'fee' ? (
-                            <CreditCard className="w-4 h-4" />
-                          ) : (
-                            <Bell className="w-4 h-4" />
-                          )}
-                        </div>
-
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h4 className={`text-xs font-bold ${notif.read ? 'text-slate-800' : 'text-slate-900'}`}>
-                              {isMl ? notif.titleMl : notif.titleEn}
-                            </h4>
-                            {!notif.read && (
-                              <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
+                {notifications.length === 0 ? (
+                  <div className="py-10 text-center space-y-2">
+                    <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-[#0B5D3B] flex items-center justify-center mx-auto">
+                      <Bell className="w-7 h-7" />
+                    </div>
+                    <p className="text-sm font-semibold text-slate-700">
+                      {isMl ? 'പുതിയ അറിയിപ്പുകൾ ഒന്നുമില്ല.' : 'No notifications yet.'}
+                    </p>
+                    <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+                      {isMl
+                        ? 'പരീക്ഷാ അറിയിപ്പുകളും ഫീസ് രസീതുകളും സർക്കുലറുകളും ഇവിടെ ലഭ്യമാകും.'
+                        : 'Real-time alerts, circular notices, and updates for your child will appear here.'}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-slate-100 pt-2">
+                    {notifications.map(notif => (
+                      <div
+                        key={notif.id}
+                        onClick={() => {
+                          setNotifications(prev => prev.map(n => n.id === notif.id ? { ...n, read: true } : n));
+                          if (user?.id && !notif.read) {
+                            markNotificationAsRead(notif.id, user.id).catch(() => {});
+                          }
+                        }}
+                        className={`p-4 rounded-xl transition flex items-start justify-between gap-3 cursor-pointer ${
+                          notif.read ? 'bg-white hover:bg-slate-50' : 'bg-emerald-50/50 hover:bg-emerald-50'
+                        }`}
+                      >
+                        <div className="flex items-start gap-3">
+                          <div
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+                              notif.type === 'exam'
+                                ? 'bg-amber-100 text-amber-800'
+                                : notif.type === 'fee'
+                                ? 'bg-purple-100 text-purple-800'
+                                : 'bg-emerald-100 text-emerald-800'
+                            }`}
+                          >
+                            {notif.type === 'exam' ? (
+                              <Award className="w-4 h-4" />
+                            ) : notif.type === 'fee' ? (
+                              <CreditCard className="w-4 h-4" />
+                            ) : (
+                              <Bell className="w-4 h-4" />
                             )}
                           </div>
-                          <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                            {isMl ? notif.descMl : notif.descEn}
-                          </p>
-                          <span className="text-[10px] text-slate-400 font-mono mt-1.5 block">
-                            {notif.time}
-                          </span>
+
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h4 className={`text-xs font-bold ${notif.read ? 'text-slate-800' : 'text-slate-900'}`}>
+                                {isMl ? notif.titleMl : notif.titleEn}
+                              </h4>
+                              {!notif.read && (
+                                <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
+                              )}
+                            </div>
+                            <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                              {isMl ? notif.descMl : notif.descEn}
+                            </p>
+                            <span className="text-[10px] text-slate-400 font-mono mt-1.5 block">
+                              {notif.time}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="shrink-0">
+                          {notif.type === 'exam' ? (
+                            <button
+                              type="button"
+                              onClick={e => {
+                                e.stopPropagation();
+                                setActiveTab('report');
+                              }}
+                              className="text-[11px] font-bold text-emerald-800 hover:underline cursor-pointer"
+                            >
+                              View Result
+                            </button>
+                          ) : notif.type === 'fee' ? (
+                            <button
+                              type="button"
+                              onClick={e => {
+                                e.stopPropagation();
+                                setActiveTab('fees');
+                              }}
+                              className="text-[11px] font-bold text-emerald-800 hover:underline cursor-pointer"
+                            >
+                              View Fees
+                            </button>
+                          ) : null}
                         </div>
                       </div>
-
-                      <div className="shrink-0">
-                        {notif.type === 'exam' ? (
-                          <button
-                            type="button"
-                            onClick={e => {
-                              e.stopPropagation();
-                              setActiveTab('report');
-                            }}
-                            className="text-[11px] font-bold text-emerald-800 hover:underline cursor-pointer"
-                          >
-                            View Result
-                          </button>
-                        ) : notif.type === 'fee' ? (
-                          <button
-                            type="button"
-                            onClick={e => {
-                              e.stopPropagation();
-                              setActiveTab('fees');
-                            }}
-                            className="text-[11px] font-bold text-emerald-800 hover:underline cursor-pointer"
-                          >
-                            View Fees
-                          </button>
-                        ) : null}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}
