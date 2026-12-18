@@ -11,16 +11,7 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: [
-          'favicon.svg',
-          'logo.png',
-          'logo.svg',
-          'apple-touch-icon.png',
-          'icon-192-v2.png',
-          'icon-192x192.png',
-          'icon-512-v2.png',
-          'icon-512x512.png',
-        ],
+includeAssets: ['logo.png'],
         manifest: {
           id: '/',
           name: 'AMI Pallikkuth',
@@ -34,8 +25,8 @@ export default defineConfig(() => {
           scope: '/',
           icons: [
             {
-              src: '/icon-192-v2.png',
-              sizes: '192x192',
+              src: '/logo.png',
+              sizes: '/logo,png',
               type: 'image/png',
               purpose: 'any',
             },
