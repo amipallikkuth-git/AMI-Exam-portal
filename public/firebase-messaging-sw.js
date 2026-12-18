@@ -22,8 +22,8 @@ try {
     const notificationTitle = payload.notification?.title || payload.data?.title || 'AMI Pallikkuth Alert';
     const notificationOptions = {
       body: payload.notification?.body || payload.data?.body || 'You have an important madrasa update.',
-      icon: '/icon-192x192.png',
-      badge: '/icon-192x192.png',
+      icon: '/logo.png',
+      badge: '/logo.png',
       tag: payload.data?.type || 'ami-notification',
       data: payload.data || {},
     };

@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { StudentProgressReport, InstitutionSettings } from '../../types';
 import { useAuth } from '../../context/AuthContext';
-import { Printer, Download, Award, GraduationCap, ShieldAlert, AlertTriangle } from 'lucide-react';
+import { Printer, Download, Award, ShieldAlert, AlertTriangle } from 'lucide-react';
 import html2pdf from 'html2pdf.js';
 import { extractComponentColumns, calculateStudentReportMetrics } from '../../utils/reportCalculations';
 import { collection, doc, getDocs } from 'firebase/firestore';
@@ -391,8 +391,12 @@ export const ProgressReportCard: React.FC<Props> = ({
                 {currentSettings?.madrasaArabicHeader || 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'}
               </div>
               <div className="flex flex-col items-center justify-center gap-1.5 my-1.5 text-center w-full">
-                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 border-emerald-800 bg-emerald-50 flex items-center justify-center text-emerald-800 shadow-inner shrink-0 mb-0.5">
-                  <GraduationCap className="w-6 h-6 sm:w-7 sm:h-7" />
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-emerald-800 bg-white flex items-center justify-center shadow-inner shrink-0 mb-0.5 overflow-hidden">
+                  <img
+                    src="/logo.png"
+                    alt="Al Madrasathul Islamiya Pallikkuth"
+                    className="w-full h-full object-contain rounded-full"
+                  />
                 </div>
                 <div className="text-center flex flex-col items-center w-full">
                   <h1 className="text-base sm:text-lg md:text-xl print:text-lg font-black uppercase tracking-tight text-emerald-950 font-title leading-tight text-center">

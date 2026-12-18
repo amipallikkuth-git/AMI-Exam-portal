@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { GraduationCap, Lock, User, AlertCircle, ArrowRight, RefreshCw } from 'lucide-react';
+import { Lock, User, AlertCircle, ArrowRight, RefreshCw } from 'lucide-react';
 
 export const LoginForm: React.FC = () => {
   const { login, lang, institutionSettings, authError, clearAuthError, token, refreshUser, logout } = useAuth();
@@ -38,8 +38,12 @@ export const LoginForm: React.FC = () => {
           <div className="font-serif text-emerald-300 text-xs sm:text-sm mb-1 sm:mb-1.5" dir="rtl">
             بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
           </div>
-          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/10 backdrop-blur-xs rounded-xl sm:rounded-2xl mx-auto flex items-center justify-center mb-1.5 sm:mb-2 shadow-inner border border-white/15">
-            <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-200" />
+          <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white/95 backdrop-blur-xs rounded-full mx-auto flex items-center justify-center mb-1.5 sm:mb-2 shadow-md border border-white/25 overflow-hidden">
+            <img
+              src="/logo.png"
+              alt="Al Madrasathul Islamiya Pallikkuth"
+              className="w-full h-full object-contain rounded-full"
+            />
           </div>
           <h1 className={`text-base sm:text-xl font-bold uppercase tracking-tight ${isMl ? 'font-ml' : 'font-title'}`}>
             {isMl

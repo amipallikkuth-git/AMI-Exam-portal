@@ -7698,8 +7698,12 @@ export const TeacherDashboard: React.FC = () => {
 
             {/* Primary Madrasa Contact Card */}
             <div className="bg-gradient-to-r from-emerald-950 to-emerald-900 text-white rounded-2xl p-6 relative overflow-hidden shadow-sm">
-              <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-                <GraduationCap className="w-48 h-48" />
+              <div className="absolute top-0 right-0 p-8 opacity-15 pointer-events-none">
+                <img
+                  src="/logo.png"
+                  alt="Al Madrasathul Islamiya Pallikkuth"
+                  className="w-40 h-40 object-contain rounded-full"
+                />
               </div>
 
               <div className="relative z-10 space-y-4">
@@ -7912,8 +7916,12 @@ export const TeacherDashboard: React.FC = () => {
       {activeTab === 'about' && (
         <div className="space-y-6">
           <div className="bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-950 text-white rounded-3xl p-6 sm:p-8 shadow-md border border-emerald-800/80 relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-              <GraduationCap className="w-64 h-64 text-emerald-300" />
+            <div className="absolute top-0 right-0 p-8 opacity-15 pointer-events-none">
+              <img
+                src="/logo.png"
+                alt="Al Madrasathul Islamiya Pallikkuth"
+                className="w-52 h-52 object-contain rounded-full"
+              />
             </div>
 
             <div className="relative z-10 space-y-6">
@@ -7925,8 +7933,12 @@ export const TeacherDashboard: React.FC = () => {
               {/* Top Header & Badges */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-emerald-800/80 pb-5">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-emerald-200 shadow-inner shrink-0">
-                    <GraduationCap className="w-8 h-8" />
+                  <div className="w-14 h-14 rounded-2xl bg-white/95 flex items-center justify-center shadow-inner shrink-0 overflow-hidden">
+                    <img
+                      src="/logo.png"
+                      alt="Al Madrasathul Islamiya Pallikkuth"
+                      className="w-full h-full object-contain"
+                    />
                   </div>
                   <div>
                     <div className="flex items-center gap-2 mb-1">

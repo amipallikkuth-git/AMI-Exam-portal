@@ -5,7 +5,6 @@ import { LoginForm } from './components/Auth/LoginForm';
 import { AdminDashboard } from './components/Admin/AdminDashboard';
 import { TeacherDashboard } from './components/Teacher/TeacherDashboard';
 import { ParentDashboard } from './components/Parent/ParentDashboard';
-import { GraduationCap } from 'lucide-react';
 import { ErrorBoundary } from './components/Common/ErrorBoundary';
 import { OfflineFallback } from './components/Common/OfflineFallback';
 import { SplashScreen } from './components/Common/SplashScreen';
@@ -17,8 +16,12 @@ const AppContent: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col justify-center items-center bg-transparent text-slate-600">
-        <div className="w-12 h-12 rounded-2xl bg-emerald-800 flex items-center justify-center text-white mb-4 animate-pulse">
-          <GraduationCap className="w-7 h-7" />
+        <div className="w-14 h-14 rounded-2xl bg-white/95 border border-emerald-200 flex items-center justify-center shadow-md mb-4 animate-pulse overflow-hidden">
+          <img
+            src="/logo.png"
+            alt="Al Madrasathul Islamiya Pallikkuth"
+            className="w-full h-full object-contain"
+          />
         </div>
         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-emerald-800 mb-2"></div>
         <p className="text-xs font-semibold tracking-wide uppercase text-slate-400">

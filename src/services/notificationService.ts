@@ -240,8 +240,8 @@ export async function sendTargetedNotification(params: {
           try {
             new Notification(params.title, {
               body: params.body,
-              icon: '/icon-192x192.png',
-              badge: '/icon-192x192.png',
+              icon: '/logo.png',
+              badge: '/logo.png',
               tag: params.type,
             });
           } catch {}
