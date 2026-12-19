@@ -26,24 +26,24 @@ includeAssets: ['logo.png'],
           icons: [
             {
               src: '/logo.png',
-              sizes: '/logo,png',
+              sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/icon-192-v2.png',
+              src: '/logo.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'maskable',
             },
             {
-              src: '/icon-512-v2.png',
+              src: '/logo.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/icon-512-v2.png',
+              src: '/logo.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
