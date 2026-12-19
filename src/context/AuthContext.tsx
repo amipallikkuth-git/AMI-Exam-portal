@@ -16,6 +16,7 @@ interface AuthContextType {
   user: User | null;
   token: string | null;
   isLoading: boolean;
+  isLoginRedirectPending: boolean;
   authError: string | null;
   clearAuthError: () => void;
   lang: Language;
@@ -37,11 +38,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('madrasa_auth_token'));
   const [lang, setLangState] = useState<Language>(() => (localStorage.getItem('madrasa_lang') as Language) || 'en');
   const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(localStorage.getItem('madrasa_auth_token')));
+  const [isLoginRedirectPending, setIsLoginRedirectPending] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [institutionSettings, setInstitutionSettings] = useState<InstitutionSettings | null>(() =>
     clientStorageApi.getSettings()
   );
   const cachePurgedRef = useRef(false);
+  const loginHoldTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const triggerLoginSuccessHold = () => {
+    if (loginHoldTimerRef.current) {
+      clearTimeout(loginHoldTimerRef.current);
+    }
+    setIsLoginRedirectPending(true);
+    loginHoldTimerRef.current = setTimeout(() => {
+      setIsLoginRedirectPending(false);
+      loginHoldTimerRef.current = null;
+    }, 650);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (loginHoldTimerRef.current) {
+        clearTimeout(loginHoldTimerRef.current);
+      }
+    };
+  }, []);
 
   const clearAuthError = () => setAuthError(null);
 
@@ -327,6 +349,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (!adminRes.success || !adminRes.user || !adminRes.token) {
           return { success: false, error: adminRes.error || 'Authentication failed. Please check your credentials.' };
         }
+        triggerLoginSuccessHold();
         setToken(adminRes.token);
         setUser(adminRes.user);
         requestNotificationPermissionAndToken(adminRes.user).catch(e =>
@@ -422,6 +445,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           clientStorageApi.setCurrentUser(liveTeacherUser);
           const issuedToken = localStorage.getItem('madrasa_auth_token') || `token_${liveTeacherUser.id}_${Date.now()}`;
           localStorage.setItem('madrasa_auth_token', issuedToken);
+          triggerLoginSuccessHold();
           setToken(issuedToken);
           setUser(liveTeacherUser);
 
@@ -512,6 +536,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
 
+      triggerLoginSuccessHold();
       setToken(res.token);
       setUser(res.user);
 
@@ -537,6 +562,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
+    if (loginHoldTimerRef.current) {
+      clearTimeout(loginHoldTimerRef.current);
+      loginHoldTimerRef.current = null;
+    }
+    setIsLoginRedirectPending(false);
     clientStorageApi.logout();
     setToken(null);
     setUser(null);
@@ -549,6 +579,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         token,
         isLoading,
+        isLoginRedirectPending,
         authError,
         clearAuthError,
         lang,

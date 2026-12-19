@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { Lock, User, AlertCircle, ArrowRight, RefreshCw } from 'lucide-react';
+import { Lock, User, AlertCircle, ArrowRight, RefreshCw, Loader2, Check } from 'lucide-react';
 
 export const LoginForm: React.FC = () => {
   const { login, lang, institutionSettings, authError, clearAuthError, token, refreshUser, logout } = useAuth();
@@ -8,9 +8,11 @@ export const LoginForm: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting || isSuccess) return;
     setError(null);
     clearAuthError();
     if (!username.trim() || !password) {
@@ -20,9 +22,12 @@ export const LoginForm: React.FC = () => {
 
     setIsSubmitting(true);
     const result = await login(username.trim(), password);
-    setIsSubmitting(false);
 
-    if (!result.success) {
+    if (result.success) {
+      setIsSubmitting(false);
+      setIsSuccess(true);
+    } else {
+      setIsSubmitting(false);
       setError(result.error || 'Authentication failed. Please check your credentials.');
     }
   };
@@ -126,11 +131,31 @@ export const LoginForm: React.FC = () => {
 
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="w-full mt-2 sm:mt-3 py-2.5 sm:py-3 px-4 bg-[#047857] hover:bg-[#065f46] text-white font-semibold rounded-xl shadow-md hover:shadow-lg border-b-2 border-[#7CC21F] focus:outline-none focus:ring-2 focus:ring-[#7CC21F] focus:ring-offset-1 transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm cursor-pointer"
+              disabled={isSubmitting || isSuccess}
+              className={`group w-full mt-2 sm:mt-3 py-2.5 sm:py-3 px-4 font-semibold rounded-xl shadow-md border-b-2 border-[#7CC21F] focus:outline-none focus:ring-2 focus:ring-[#7CC21F] focus:ring-offset-1 transition-all duration-200 flex items-center justify-center gap-2 text-sm cursor-pointer ${
+                isSuccess
+                  ? 'bg-[#059669] text-white scale-[1.01] cursor-default'
+                  : isSubmitting
+                  ? 'bg-[#047857]/90 text-white opacity-95 cursor-wait'
+                  : 'login-btn-shimmer bg-[#047857] hover:bg-[#065f46] hover:shadow-lg hover:scale-[1.015] active:scale-[0.975] text-white'
+              }`}
             >
-              {isSubmitting ? 'Authenticating...' : 'Sign In to Portal'}
-              <ArrowRight className="w-4 h-4 text-[#b9e86f]" />
+              {isSuccess ? (
+                <span className="inline-flex items-center gap-2 transition-opacity duration-200">
+                  <Check className="w-4 h-4 text-[#d9f4a6] stroke-[3]" />
+                  <span>Signed In</span>
+                </span>
+              ) : isSubmitting ? (
+                <span className="inline-flex items-center gap-2">
+                  <Loader2 className="w-4 h-4 text-[#d9f4a6] animate-spin" />
+                  <span>Signing In...</span>
+                </span>
+              ) : (
+                <span className="relative z-10 inline-flex items-center gap-2">
+                  <span>Sign In</span>
+                  <ArrowRight className="w-4 h-4 text-[#b9e86f] transition-transform duration-200 group-hover:translate-x-1 group-active:translate-x-1.5" />
+                </span>
+              )}
             </button>
           </form>
         </div>
