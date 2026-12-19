@@ -5,7 +5,6 @@ import { ClassTimetableDoc, TimetableDayName, User } from '../../types';
 import {
   TIMETABLE_DAYS,
   DAY_NAME_ML,
-  getPeriodTimings,
   getTimingForPeriod,
   getTimetableDisplayDay,
   normalizeClassTimetableDoc,
@@ -182,7 +181,7 @@ export const TeacherTimetableView: React.FC<TeacherTimetableViewProps> = ({
       {/* Header & View Mode Switcher */}
       <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#047857] text-white border-b-2 border-[#7CC21F] flex items-center justify-center shrink-0 shadow-xs">
             <Clock className="w-6 h-6" />
           </div>
           <div>
@@ -191,7 +190,7 @@ export const TeacherTimetableView: React.FC<TeacherTimetableViewProps> = ({
                 {isMl ? 'എന്റെ ടൈംടേബിൾ' : 'My Teaching Timetable'}
               </h2>
               {effectiveTeacher?.shortCode && (
-                <span className="px-2 py-0.5 rounded-md bg-emerald-800 text-white font-mono text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-md bg-[#047857] text-white ring-1 ring-[#7CC21F]/50 font-mono text-[10px] font-bold">
                   {effectiveTeacher.shortCode}
                 </span>
               )}
@@ -201,7 +200,7 @@ export const TeacherTimetableView: React.FC<TeacherTimetableViewProps> = ({
               {viewMode === 'daily' && (
                 <>
                   {' · '}
-                  <span className="font-semibold text-emerald-800">
+                  <span className="font-semibold text-[#047857]">
                     {isMl ? displayTimeState.dayNameMl : displayTimeState.dayName}
                   </span>
                   {displayTimeState.rolledOver && (
@@ -223,7 +222,7 @@ export const TeacherTimetableView: React.FC<TeacherTimetableViewProps> = ({
               onClick={() => setViewMode('daily')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                 viewMode === 'daily'
-                  ? 'bg-emerald-800 text-white shadow-xs'
+                  ? 'bg-[#047857] text-white shadow-xs ring-1 ring-[#7CC21F]/50'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -234,7 +233,7 @@ export const TeacherTimetableView: React.FC<TeacherTimetableViewProps> = ({
               onClick={() => setViewMode('week')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                 viewMode === 'week'
-                  ? 'bg-emerald-800 text-white shadow-xs'
+                  ? 'bg-[#047857] text-white shadow-xs ring-1 ring-[#7CC21F]/50'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -258,7 +257,7 @@ export const TeacherTimetableView: React.FC<TeacherTimetableViewProps> = ({
       {/* Main Content */}
       {loading ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-emerald-700 mx-auto mb-2" />
+          <Loader2 className="w-8 h-8 animate-spin text-[#047857] mx-auto mb-2" />
           <p className="text-xs text-slate-500 font-medium">
             {isMl ? 'ടൈംടേബിൾ ലോഡ് ചെയ്യുന്നു...' : 'Loading timetable from database...'}
           </p>
@@ -282,7 +281,7 @@ export const TeacherTimetableView: React.FC<TeacherTimetableViewProps> = ({
               <button
                 type="button"
                 onClick={() => setViewMode('week')}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold rounded-xl cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#047857] hover:bg-[#065f46] border-b-2 border-[#7CC21F] text-white text-xs font-bold rounded-xl cursor-pointer transition"
               >
                 <CalendarDays className="w-4 h-4" />
                 <span>Full Week View</span>
@@ -299,18 +298,13 @@ export const TeacherTimetableView: React.FC<TeacherTimetableViewProps> = ({
           </div>
         ) : (
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="px-4 sm:px-5 py-3.5 bg-emerald-900 text-white flex flex-wrap items-center justify-between gap-2">
+            <div className="px-4 sm:px-5 py-3.5 bg-[#047857] border-b-2 border-[#7CC21F] text-white flex items-center">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-amber-300" />
+                <Calendar className="w-4 h-4 text-[#7CC21F] shrink-0" />
                 <span className="font-bold text-sm sm:text-base">
                   {displayTimeState.dayName} Schedule
                 </span>
               </div>
-              <span className="text-[11px] font-mono text-emerald-200">
-                {getPeriodTimings(displayTimeState.dayName)
-                  .map(t => `P${t.period}: ${t.label}`)
-                  .join(' · ')}
-              </span>
             </div>
 
             {activeDayPeriods.length === 0 ? (
@@ -327,11 +321,11 @@ export const TeacherTimetableView: React.FC<TeacherTimetableViewProps> = ({
                 {activeDayPeriods.map((item, idx) => (
                   <div
                     key={`${item.classId}-${item.period}-${idx}`}
-                    className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-emerald-50/40 transition"
+                    className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F7FBF6] transition"
                   >
                     <div className="flex items-center gap-3.5">
-                      <div className="w-12 h-12 rounded-xl bg-emerald-800 text-white flex flex-col items-center justify-center shrink-0 shadow-xs">
-                        <span className="text-[9px] uppercase font-bold text-emerald-200">Period</span>
+                      <div className="w-12 h-12 rounded-xl bg-[#047857] border-b-2 border-[#7CC21F] text-white flex flex-col items-center justify-center shrink-0 shadow-xs">
+                        <span className="text-[9px] uppercase font-bold text-[#c8f087]">Period</span>
                         <span className="text-base font-extrabold leading-none">{item.period}</span>
                       </div>
                       <div>
@@ -344,7 +338,7 @@ export const TeacherTimetableView: React.FC<TeacherTimetableViewProps> = ({
                           </span>
                         </div>
                         <div className="flex items-center gap-1.5 text-xs text-slate-500 font-mono mt-0.5">
-                          <Clock className="w-3.5 h-3.5 text-emerald-700" />
+                          <Clock className="w-3.5 h-3.5 text-[#047857]" />
                           <span>{item.timing}</span>
                         </div>
                       </div>

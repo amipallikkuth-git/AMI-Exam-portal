@@ -30,7 +30,7 @@ export const SplashScreen: React.FC = () => {
   return (
     <div
       aria-label="Splash Screen"
-      className={`fixed inset-0 z-[9999] bg-gradient-to-br from-[#0a6e3f] via-[#0d854d] to-[#075a33] flex flex-col justify-between items-center py-12 px-6 overflow-hidden select-none transition-opacity duration-500 ease-out ${
+      className={`fixed inset-0 z-[9999] bg-gradient-to-br from-[#065f46] via-[#047857] to-[#065f46] flex flex-col justify-between items-center py-12 px-6 overflow-hidden select-none transition-opacity duration-500 ease-out ${
         isFading ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >

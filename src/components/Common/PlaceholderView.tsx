@@ -42,7 +42,7 @@ export const PlaceholderView: React.FC<PlaceholderViewProps> = ({ type, onBack, 
     <div className={`w-full py-8 sm:py-12 flex justify-center items-center ${className}`}>
       <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 max-w-md w-full mx-auto text-center shadow-sm space-y-4">
         {/* Icon in light green rounded box */}
-        <div className="w-16 h-16 rounded-2xl bg-green-100 text-[#047857] flex items-center justify-center mx-auto p-4 shadow-xs">
+        <div className="w-16 h-16 rounded-2xl bg-[#047857]/10 text-[#047857] border border-[#7CC21F]/40 flex items-center justify-center mx-auto p-4 shadow-xs">
           <Icon className="w-8 h-8" />
         </div>
 
@@ -61,7 +61,7 @@ export const PlaceholderView: React.FC<PlaceholderViewProps> = ({ type, onBack, 
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#047857] hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold rounded-xl transition shadow-xs cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#047857] hover:bg-[#065f46] border-b-2 border-[#7CC21F] text-white text-xs sm:text-sm font-bold rounded-xl transition shadow-xs cursor-pointer active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#7CC21F]"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Dashboard</span>

@@ -21,12 +21,12 @@ export const ParentPageHeader: React.FC<ParentPageHeaderProps> = ({
   return (
     <div
       className={`flex items-start justify-between gap-3 ${
-        showDivider ? 'border-b border-slate-100 pb-4' : ''
+        showDivider ? 'border-b border-[#7CC21F]/40 pb-4' : ''
       } ${className}`}
     >
       {/* Left Group: Icon Box + Stacked Title & Description */}
       <div className="flex items-start gap-3 min-w-0">
-        <div className="w-11 h-11 rounded-xl bg-[#0B5D3B] text-white flex items-center justify-center shrink-0 shadow-xs">
+        <div className="w-11 h-11 rounded-xl bg-[#047857] text-white border-b-2 border-[#7CC21F] flex items-center justify-center shrink-0 shadow-xs">
           <Icon className="w-5 h-5 text-white" />
         </div>
         <div className="min-w-0">

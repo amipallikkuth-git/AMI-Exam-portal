@@ -44,7 +44,7 @@ export const OfflineFallback: React.FC = () => {
           type="button"
           onClick={handleRetry}
           disabled={isRetrying}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 active:bg-emerald-800 text-white text-xs font-bold rounded-xl transition shadow-xs shrink-0 cursor-pointer disabled:opacity-60"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-[#047857] hover:bg-[#065f46] ring-1 ring-[#7CC21F]/60 text-white text-xs font-bold rounded-xl transition shadow-xs shrink-0 cursor-pointer disabled:opacity-60"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isRetrying ? 'animate-spin' : ''}`} />
           <span>{isRetrying ? 'Checking...' : 'Retry'}</span>
@@ -80,7 +80,7 @@ export const FullscreenOfflinePage: React.FC<{ onRetry?: () => void }> = ({ onRe
         <button
           onClick={handleReload}
           disabled={retrying}
-          className="flex items-center gap-2 px-5 py-2.5 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold rounded-xl shadow-sm transition"
+          className="flex items-center gap-2 px-5 py-2.5 bg-[#047857] hover:bg-[#065f46] border-b-2 border-[#7CC21F] text-white text-xs font-bold rounded-xl shadow-sm transition"
         >
           <RefreshCw className={`w-4 h-4 ${retrying ? 'animate-spin' : ''}`} />
           <span>{retrying ? 'Reconnecting...' : 'Try Reconnecting'}</span>
@@ -89,7 +89,7 @@ export const FullscreenOfflinePage: React.FC<{ onRetry?: () => void }> = ({ onRe
 
       <div className="mt-8 p-4 bg-white rounded-xl border border-slate-200 max-w-xs text-left shadow-2xs">
         <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-          <Database className="w-4 h-4 text-emerald-800" />
+          <Database className="w-4 h-4 text-[#047857]" />
           <span>Offline Safety Rule</span>
         </div>
         <p className="text-[11px] text-slate-500 mt-1">

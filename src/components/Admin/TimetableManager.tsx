@@ -366,7 +366,7 @@ export const TimetableManager: React.FC = () => {
       <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#047857] text-white border-b-2 border-[#7CC21F] flex items-center justify-center shrink-0 shadow-xs">
               <Calendar className="w-5 h-5" />
             </div>
             <div>
@@ -374,7 +374,7 @@ export const TimetableManager: React.FC = () => {
                 Master Timetable Manager
               </h2>
               <p className="text-xs text-slate-500">
-                Classes 1–9 Weekly Schedule · Live Firestore Sync (<code className="text-emerald-800 font-mono">timetables</code>)
+                Classes 1–9 Weekly Schedule · Live Firestore Sync (<code className="text-[#047857] font-mono">timetables</code>)
               </p>
             </div>
           </div>
@@ -385,7 +385,7 @@ export const TimetableManager: React.FC = () => {
             <button
               type="button"
               onClick={() => openEditForClass(selectedClassFilter !== 'ALL' ? selectedClassFilter : '1')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#047857] hover:bg-[#065f46] border-b-2 border-[#7CC21F] focus:ring-2 focus:ring-[#7CC21F] text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer"
             >
               <Edit3 className="w-4 h-4" />
               <span>Edit Timetable</span>
@@ -404,22 +404,22 @@ export const TimetableManager: React.FC = () => {
       </div>
 
       {/* Period Timings Reference Card */}
-      <div className="bg-emerald-950 text-white rounded-2xl p-4 shadow-xs border border-emerald-900/60">
+      <div className="bg-[#047857] text-white rounded-2xl p-4 shadow-xs border-x border-t border-[#047857] border-b-2 border-b-[#7CC21F]">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-emerald-200 text-xs font-bold uppercase tracking-wider">
-            <Clock className="w-4 h-4 shrink-0" />
+          <div className="flex items-center gap-2 text-[#c8f087] text-xs font-bold uppercase tracking-wider">
+            <Clock className="w-4 h-4 shrink-0 text-[#7CC21F]" />
             <span>Official Madrasa Period Timings</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-            <div className="bg-emerald-900/60 border border-emerald-800/70 rounded-xl px-3 py-2">
-              <span className="font-bold text-amber-300 block mb-0.5">Mon, Tue, Wed, Thu & Sat</span>
-              <span className="text-emerald-100 font-mono text-[11px]">
+            <div className="bg-[#065f46]/60 border border-[#7CC21F]/30 rounded-xl px-3 py-2">
+              <span className="font-bold text-[#c8f087] block mb-0.5">Mon, Tue, Wed, Thu & Sat</span>
+              <span className="text-white/90 font-mono text-[11px]">
                 P1: 06:45–07:15 &nbsp;|&nbsp; P2: 07:15–07:50 &nbsp;|&nbsp; P3: 07:50–08:25
               </span>
             </div>
-            <div className="bg-emerald-900/60 border border-emerald-800/70 rounded-xl px-3 py-2">
-              <span className="font-bold text-amber-300 block mb-0.5">Friday</span>
-              <span className="text-emerald-100 font-mono text-[11px]">
+            <div className="bg-[#065f46]/60 border border-[#7CC21F]/30 rounded-xl px-3 py-2">
+              <span className="font-bold text-[#c8f087] block mb-0.5">Friday</span>
+              <span className="text-white/90 font-mono text-[11px]">
                 P1: 06:45–07:10 &nbsp;|&nbsp; P2: 07:10–07:40 &nbsp;|&nbsp; P3: 07:40–08:15
               </span>
             </div>
@@ -457,7 +457,7 @@ export const TimetableManager: React.FC = () => {
               type="button"
               onClick={handleSaveClassTimetable}
               disabled={saving}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-emerald-800 hover:bg-emerald-900 disabled:opacity-60 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#047857] hover:bg-[#065f46] border-b-2 border-[#7CC21F] focus:ring-2 focus:ring-[#7CC21F] disabled:opacity-60 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               <span>{saving ? 'Saving...' : `Save Class ${editingClassNum} Timetable`}</span>
@@ -476,8 +476,8 @@ export const TimetableManager: React.FC = () => {
                   onClick={() => handleSelectEditClass(cNum)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition border cursor-pointer flex items-center gap-1.5 ${
                     isSelected
-                      ? 'bg-emerald-800 text-white border-emerald-800 shadow-xs'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50 hover:border-emerald-300'
+                      ? 'bg-[#047857] text-white border-[#047857] ring-1 ring-[#7CC21F]/60 shadow-xs'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-[#F7FBF6] hover:border-[#7CC21F]/60'
                   }`}
                 >
                   <span>Class {cNum}</span>
@@ -662,7 +662,7 @@ export const TimetableManager: React.FC = () => {
               type="button"
               onClick={handleSaveClassTimetable}
               disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2 bg-emerald-800 hover:bg-emerald-900 disabled:opacity-60 text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2 bg-[#047857] hover:bg-[#065f46] border-b-2 border-[#7CC21F] focus:ring-2 focus:ring-[#7CC21F] disabled:opacity-60 text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer transition"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               <span>{saving ? 'Saving...' : `Save Class ${editingClassNum} Timetable`}</span>
@@ -685,7 +685,7 @@ export const TimetableManager: React.FC = () => {
             <button
               type="button"
               onClick={() => openEditForClass('1')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#047857] hover:bg-[#065f46] border-b-2 border-[#7CC21F] focus:ring-2 focus:ring-[#7CC21F] text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer"
             >
               <Edit3 className="w-4 h-4" />
               <span>Edit Timetable</span>
@@ -705,7 +705,7 @@ export const TimetableManager: React.FC = () => {
                 onClick={() => setSelectedDayFilter('ALL')}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                   selectedDayFilter === 'ALL'
-                    ? 'bg-emerald-800 text-white'
+                    ? 'bg-[#047857] text-white ring-1 ring-[#7CC21F]/50 shadow-xs'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
@@ -718,7 +718,7 @@ export const TimetableManager: React.FC = () => {
                   onClick={() => setSelectedDayFilter(day)}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                     selectedDayFilter === day
-                      ? 'bg-emerald-800 text-white'
+                      ? 'bg-[#047857] text-white ring-1 ring-[#7CC21F]/50 shadow-xs'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                 >
@@ -828,7 +828,7 @@ export const TimetableManager: React.FC = () => {
                                           <span>{entry.subject || '—'}</span>
                                         </span>
                                         {entry.teacherShortName && (
-                                          <span className="px-2 py-0.5 rounded bg-emerald-800 text-white font-mono text-[10px] font-bold shrink-0">
+                                          <span className="px-2 py-0.5 rounded bg-[#047857] text-white ring-1 ring-[#7CC21F]/40 font-mono text-[10px] font-bold shrink-0">
                                             {entry.teacherShortName}
                                           </span>
                                         )}

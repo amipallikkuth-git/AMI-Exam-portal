@@ -5,12 +5,16 @@
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-ml: 'Noto Serif Malayalam', serif;
   --font-title: 'Cinzel', serif;
+  --color-brand-primary: #047857;
+  --color-brand-secondary: #7CC21F;
 }
 
 :root {
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-ml: 'Noto Serif Malayalam', serif;
   --font-title: 'Cinzel', serif;
+  --brand-primary: #047857;
+  --brand-secondary: #7CC21F;
 }
 
 /* Lock native body scrolling and disable overscroll bounce for native app feel */
@@ -19,7 +23,7 @@ html, body {
   height: 100dvh; /* For mobile browsers with dynamic UI */
   overflow: hidden; /* Lock native body scrolling */
   overscroll-behavior: none; /* Prevent pull-to-refresh bounce */
-  background: linear-gradient(135deg, #dcfce7 0%, #ecfdf5 50%, #f0fdf4 100%);
+  background: linear-gradient(135deg, #f1f5f9 0%, #f8fafc 55%, #ecfdf5 100%);
   background-attachment: fixed;
 }
 
@@ -33,37 +37,37 @@ html, body {
 }
 
 /* =========================================================================
-   Light Green Glassmorphism Aesthetic Utilities
+   Dual-Green Brand Glassmorphism Aesthetic Utilities
    ========================================================================= */
 .glass-panel,
 .glass-card {
-  background-color: rgba(255, 255, 255, 0.72) !important;
+  background-color: rgba(255, 255, 255, 0.86) !important;
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.6) !important;
-  box-shadow: 0 10px 25px -5px rgba(4, 120, 87, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03) !important;
+  border: 1px solid rgba(4, 120, 87, 0.08) !important;
+  box-shadow: 0 10px 25px -5px rgba(4, 120, 87, 0.06), 0 8px 10px -6px rgba(0, 0, 0, 0.03) !important;
 }
 
 .glass-panel-subtle,
 .glass-card-subtle {
-  background-color: rgba(255, 255, 255, 0.55) !important;
+  background-color: rgba(255, 255, 255, 0.72) !important;
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  border: 1px solid rgba(4, 120, 87, 0.07) !important;
 }
 
 .glass-nav-header {
-  background-color: rgba(255, 255, 255, 0.75) !important;
+  background-color: rgba(255, 255, 255, 0.88) !important;
   backdrop-filter: blur(14px) !important;
   -webkit-backdrop-filter: blur(14px) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.5) !important;
+  border-bottom: 2px solid rgba(124, 194, 31, 0.5) !important;
 }
 
 .glass-nav-footer {
-  background-color: rgba(255, 255, 255, 0.82) !important;
+  background-color: rgba(255, 255, 255, 0.9) !important;
   backdrop-filter: blur(14px) !important;
   -webkit-backdrop-filter: blur(14px) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.6) !important;
+  border-top: 2px solid rgba(124, 194, 31, 0.45) !important;
   box-shadow: 0 -4px 20px -2px rgba(4, 120, 87, 0.06) !important;
 }
 
@@ -73,21 +77,20 @@ html, body {
   .dashboard-wrapper,
   .role-card,
   .glass-card {
-    background-color: rgba(255, 255, 255, 0.72) !important;
+    background-color: rgba(255, 255, 255, 0.88) !important;
     backdrop-filter: blur(12px) !important;
     -webkit-backdrop-filter: blur(12px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.6) !important;
-    box-shadow: 0 10px 25px -5px rgba(4, 120, 87, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03) !important;
+    border: 1px solid rgba(4, 120, 87, 0.08) !important;
+    box-shadow: 0 10px 25px -5px rgba(4, 120, 87, 0.06), 0 8px 10px -6px rgba(0, 0, 0, 0.03) !important;
   }
 
   /* Automatically glassmorph main content cards while keeping tables, inputs and prints crisp */
   main .bg-white.rounded-2xl,
   main .bg-white.rounded-3xl,
   main .bg-white.rounded-xl {
-    background-color: rgba(255, 255, 255, 0.75);
+    background-color: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-color: rgba(255, 255, 255, 0.65);
     box-shadow: 0 10px 25px -5px rgba(4, 120, 87, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
   }
 }

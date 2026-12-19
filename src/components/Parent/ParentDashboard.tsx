@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useNavigation } from '../../context/NavigationContext';
 import {
   User as AppUser,
   Student,
@@ -69,10 +70,13 @@ import {
   Sparkles,
   ShieldCheck,
   BookOpen,
+  BookText,
+  CalendarDays,
   Instagram,
   Facebook,
   Youtube,
 } from 'lucide-react';
+import { PortalModuleEmptyView } from '../Common/PortalModuleEmptyView';
 import { collection, query, orderBy, limit } from 'firebase/firestore';
 import { db, safeOnSnapshot, isFirestoreQuotaExhausted } from '../../services/firebase';
 import { markNotificationAsRead } from '../../services/notificationService';
@@ -85,6 +89,8 @@ export type ParentPortalTab =
   | 'hikma_exam'
   | 'fees'
   | 'study_materials'
+  | 'digital_diary'
+  | 'academic_calendar'
   | 'news'
   | 'notification'
   | 'contact'
@@ -95,6 +101,7 @@ export type ParentPortalTab =
 
 export const ParentDashboard: React.FC = () => {
   const { user, fetchWithAuth, lang, t, institutionSettings } = useAuth();
+  const { syncActiveTab, registerTabNavigator } = useNavigation();
   const isMl = lang === 'ml';
   const [loading, setLoading] = useState(true);
   const [children, setChildren] = useState<Student[]>([]);
@@ -107,6 +114,16 @@ export const ParentDashboard: React.FC = () => {
   const [selectedExamId, setSelectedExamId] = useState<string>('');
   const [activeTab, setActiveTab] = useState<ParentPortalTab>('home');
   const { scrollProps: navScrollProps } = useHorizontalScroll();
+
+  useEffect(() => {
+    syncActiveTab(activeTab);
+  }, [activeTab, syncActiveTab]);
+
+  useEffect(() => {
+    return registerTabNavigator(tabKey => {
+      setActiveTab(tabKey as ParentPortalTab);
+    });
+  }, [registerTabNavigator]);
   const [childPayments, setChildPayments] = useState<FeePayment[]>([]);
   const [activeReceipt, setActiveReceipt] = useState<FeePayment | null>(null);
   const [activeFeeTab, setActiveFeeTab] = useState<'tuition' | 'special'>('tuition');
@@ -190,6 +207,18 @@ export const ParentDashboard: React.FC = () => {
       label: isMl ? 'ക്വിസ്' : 'Quiz',
       icon: HelpCircle,
       onClick: () => setActiveTab('quiz'),
+    },
+    {
+      id: 'digital_diary',
+      label: isMl ? 'ഡിജിറ്റൽ ഡയറി' : 'Digital Diary',
+      icon: BookText,
+      onClick: () => setActiveTab('digital_diary'),
+    },
+    {
+      id: 'academic_calendar',
+      label: isMl ? 'അക്കാദമിക് കലണ്ടർ' : 'Academic Calendar',
+      icon: CalendarDays,
+      onClick: () => setActiveTab('academic_calendar'),
     },
     // Informational tabs strictly at the end: News -> Notification -> Contact -> About
     {
@@ -966,16 +995,16 @@ export const ParentDashboard: React.FC = () => {
   return (
     <div className="w-full flex-1 flex flex-col min-h-0">
       {/* Welcome Banner: Spacious */}
-      <div className="bg-gradient-to-r from-emerald-950 via-emerald-900 to-[#047857] text-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-xl border border-white/30 print:hidden shrink-0 mb-3 sm:mb-4">
+      <div className="bg-gradient-to-r from-[#065f46] via-[#047857] to-[#059669] text-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-xl border-b-2 border-[#7CC21F] border-x border-t border-white/20 print:hidden shrink-0 mb-3 sm:mb-4">
         <div className="flex flex-col gap-2">
-          <div className="w-full text-center font-serif font-semibold text-emerald-100 text-sm sm:text-base tracking-wide" dir="rtl">
+          <div className="w-full text-center font-serif font-semibold text-[#c8f087] text-sm sm:text-base tracking-wide" dir="rtl">
             السلام عليكم و رحمة الله
           </div>
           <div className="min-w-0 w-full">
             <h1 className="text-lg sm:text-2xl font-bold font-serif leading-tight whitespace-normal break-words">
               {isMl && user?.nameMl ? user.nameMl : user?.name}
             </h1>
-            <p className="text-xs sm:text-sm text-emerald-200 mt-1 whitespace-normal break-words leading-snug">
+            <p className="text-xs sm:text-sm text-emerald-100 mt-1 whitespace-normal break-words leading-snug">
               <span className="block whitespace-normal">{t.parentRole}</span>
               <span className="block whitespace-normal">{currentMadrasaName}</span>
             </p>
@@ -1056,9 +1085,9 @@ export const ParentDashboard: React.FC = () => {
               const photoUrl = (student as any).photoUrl || (student as any).photo;
 
               return (
-                <div className="p-2.5 sm:p-3.5 rounded-2xl border border-emerald-500/80 bg-emerald-50/70 shadow-xs flex items-center gap-3 sm:gap-4">
+                <div className="p-2.5 sm:p-3.5 rounded-2xl border border-[#7CC21F]/60 bg-[#F7FBF6] shadow-xs flex items-center gap-3 sm:gap-4">
                   {/* Photo Frame (Left Side) */}
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 border-emerald-300 bg-white shadow-xs overflow-hidden shrink-0 flex items-center justify-center">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 border-[#7CC21F]/70 bg-white shadow-xs overflow-hidden shrink-0 flex items-center justify-center">
                     {photoUrl ? (
                       <img
                         src={photoUrl}
@@ -1074,7 +1103,7 @@ export const ParentDashboard: React.FC = () => {
                         {/* Face oval */}
                         <ellipse cx="50" cy="46" rx="16" ry="20" fill="#FDE68A" />
                         {/* Hijab drapery inner */}
-                        <path d="M34 44 C34 32 40 26 50 26 C60 26 66 32 66 44 C66 52 62 58 50 63 C38 58 34 52 34 44 Z" fill="#065F46" opacity="0.18" />
+                        <path d="M34 44 C34 32 40 26 50 26 C60 26 66 32 66 44 C66 52 62 58 50 63 C38 58 34 52 34 44 Z" fill="#065f46" opacity="0.18" />
                         {/* Eyes */}
                         <ellipse cx="44" cy="45" rx="1.8" ry="2.2" fill="#1F2937" />
                         <ellipse cx="56" cy="45" rx="1.8" ry="2.2" fill="#1F2937" />
@@ -1095,7 +1124,7 @@ export const ParentDashboard: React.FC = () => {
                         <circle cx="50" cy="50" r="44" fill="#D1FAE5" />
                         {/* Kufi / Prayer Cap */}
                         <path d="M32 38 C32 25 40 18 50 18 C60 18 68 25 68 38 Z" fill="#047857" />
-                        <rect x="30" y="36" width="40" height="4" rx="2" fill="#065F46" />
+                        <rect x="30" y="36" width="40" height="4" rx="2" fill="#065f46" />
                         <path d="M32 40 C31 44 32 46 33 48 L35 44 Z" fill="#1F2937" />
                         <path d="M68 40 C69 44 68 46 67 48 L65 44 Z" fill="#1F2937" />
                         {/* Face */}
@@ -1168,14 +1197,14 @@ export const ParentDashboard: React.FC = () => {
             {...navScrollProps}
             className={`parent-browser-tabs ${
               isStandalone ? 'hidden' : 'flex'
-            } shrink-0 bg-[#047857] px-2.5 py-1.5 rounded-xl border border-emerald-600/40 shadow-md items-center gap-1.5 overflow-x-auto no-scrollbar print:hidden cursor-grab active:cursor-grabbing select-none mb-1`}
+            } shrink-0 bg-[#047857] px-2.5 py-1.5 rounded-xl border border-[#7CC21F]/40 shadow-md items-center gap-1.5 overflow-x-auto no-scrollbar print:hidden cursor-grab active:cursor-grabbing select-none mb-1`}
           >
             <button
               type="button"
               onClick={() => setActiveTab('home')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'home'
-                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  ? 'bg-[#065f46] text-white shadow-xs ring-1 ring-[#7CC21F]/70 border-b-2 border-[#7CC21F]'
                   : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
@@ -1188,7 +1217,7 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('attendance')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'attendance'
-                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  ? 'bg-[#065f46] text-white shadow-xs ring-1 ring-[#7CC21F]/70 border-b-2 border-[#7CC21F]'
                   : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
@@ -1201,7 +1230,7 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('time_table')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'time_table'
-                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  ? 'bg-[#065f46] text-white shadow-xs ring-1 ring-[#7CC21F]/70 border-b-2 border-[#7CC21F]'
                   : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
@@ -1214,7 +1243,7 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('report')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'report'
-                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  ? 'bg-[#065f46] text-white shadow-xs ring-1 ring-[#7CC21F]/70 border-b-2 border-[#7CC21F]'
                   : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
@@ -1227,7 +1256,7 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('hikma_exam')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'hikma_exam'
-                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  ? 'bg-[#065f46] text-white shadow-xs ring-1 ring-[#7CC21F]/70 border-b-2 border-[#7CC21F]'
                   : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
@@ -1240,7 +1269,7 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('fees')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'fees'
-                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  ? 'bg-[#065f46] text-white shadow-xs ring-1 ring-[#7CC21F]/70 border-b-2 border-[#7CC21F]'
                   : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
@@ -1253,7 +1282,7 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('study_materials')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'study_materials'
-                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  ? 'bg-[#065f46] text-white shadow-xs ring-1 ring-[#7CC21F]/70 border-b-2 border-[#7CC21F]'
                   : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
@@ -1266,7 +1295,7 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('lms')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'lms'
-                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  ? 'bg-[#065f46] text-white shadow-xs ring-1 ring-[#7CC21F]/70 border-b-2 border-[#7CC21F]'
                   : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
@@ -1279,12 +1308,38 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('quiz')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'quiz'
-                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  ? 'bg-[#065f46] text-white shadow-xs ring-1 ring-[#7CC21F]/70 border-b-2 border-[#7CC21F]'
                   : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
               <HelpCircle className="w-4 h-4 text-white shrink-0" />
               <span>{isMl ? 'ക്വിസ്' : 'Quiz'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('digital_diary')}
+              className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
+                activeTab === 'digital_diary'
+                  ? 'bg-[#065f46] text-white shadow-xs ring-1 ring-[#7CC21F]/70 border-b-2 border-[#7CC21F]'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
+              }`}
+            >
+              <BookText className="w-4 h-4 text-white shrink-0" />
+              <span>{isMl ? 'ഡിജിറ്റൽ ഡയറി' : 'Digital Diary'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('academic_calendar')}
+              className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
+                activeTab === 'academic_calendar'
+                  ? 'bg-[#065f46] text-white shadow-xs ring-1 ring-[#7CC21F]/70 border-b-2 border-[#7CC21F]'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
+              }`}
+            >
+              <CalendarDays className="w-4 h-4 text-white shrink-0" />
+              <span>{isMl ? 'അക്കാദമിക് കലണ്ടർ' : 'Academic Calendar'}</span>
             </button>
 
             {/* Informational Tabs strictly at the end: News -> Notification -> Contact -> About */}
@@ -1293,7 +1348,7 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('news')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'news'
-                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  ? 'bg-[#065f46] text-white shadow-xs ring-1 ring-[#7CC21F]/70 border-b-2 border-[#7CC21F]'
                   : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
@@ -1306,7 +1361,7 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('notification')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'notification'
-                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  ? 'bg-[#065f46] text-white shadow-xs ring-1 ring-[#7CC21F]/70 border-b-2 border-[#7CC21F]'
                   : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
@@ -1319,7 +1374,7 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('contact')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'contact'
-                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  ? 'bg-[#065f46] text-white shadow-xs ring-1 ring-[#7CC21F]/70 border-b-2 border-[#7CC21F]'
                   : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
@@ -1332,7 +1387,7 @@ export const ParentDashboard: React.FC = () => {
               onClick={() => setActiveTab('about')}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer shrink-0 ${
                 activeTab === 'about'
-                  ? 'bg-emerald-950 text-white shadow-xs ring-1 ring-white/20'
+                  ? 'bg-[#065f46] text-white shadow-xs ring-1 ring-[#7CC21F]/70 border-b-2 border-[#7CC21F]'
                   : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
@@ -1355,7 +1410,7 @@ export const ParentDashboard: React.FC = () => {
                         key={tile.id}
                         type="button"
                         onClick={tile.onClick}
-                        className="aspect-square rounded-2xl bg-[#047857] hover:bg-emerald-800 text-white flex flex-col items-center justify-center p-3 shadow-xs hover:shadow-md transition-all duration-150 active:scale-95 cursor-pointer border border-emerald-600/30 select-none group"
+                        className="aspect-square rounded-2xl bg-[#047857] hover:bg-[#065f46] text-white flex flex-col items-center justify-center p-3 shadow-xs hover:shadow-md transition-all duration-150 active:scale-95 cursor-pointer border border-[#7CC21F]/35 border-t-2 border-t-[#7CC21F] select-none group"
                       >
                         <Icon className="w-7 h-7 sm:w-8 sm:h-8 text-white shrink-0 group-hover:scale-110 transition-transform mb-1.5" />
                         <span className="text-xs sm:text-sm text-center font-bold text-white leading-tight truncate w-full px-1">
@@ -1591,7 +1646,7 @@ export const ParentDashboard: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 <div
                   onClick={() => setActiveTab('attendance')}
-                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-xs transition cursor-pointer flex items-start gap-4"
+                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
                 >
                   <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center shrink-0">
                     <CalendarCheck className="w-5 h-5" />
@@ -1606,7 +1661,7 @@ export const ParentDashboard: React.FC = () => {
 
                 <div
                   onClick={() => setActiveTab('fees')}
-                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-xs transition cursor-pointer flex items-start gap-4"
+                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
                 >
                   <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center shrink-0">
                     <CreditCard className="w-5 h-5" />
@@ -1621,7 +1676,7 @@ export const ParentDashboard: React.FC = () => {
 
                 <div
                   onClick={() => setActiveTab('report')}
-                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-xs transition cursor-pointer flex items-start gap-4"
+                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
                 >
                   <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center shrink-0">
                     <Award className="w-5 h-5" />
@@ -1636,7 +1691,7 @@ export const ParentDashboard: React.FC = () => {
 
                 <div
                   onClick={() => setActiveTab('hikma_exam')}
-                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-xs transition cursor-pointer flex items-start gap-4"
+                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
                 >
                   <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
                     <Sparkles className="w-5 h-5 text-amber-700" />
@@ -1651,7 +1706,7 @@ export const ParentDashboard: React.FC = () => {
 
                 <div
                   onClick={() => setActiveTab('study_materials')}
-                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-xs transition cursor-pointer flex items-start gap-4"
+                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
                 >
                   <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center shrink-0">
                     <BookOpen className="w-5 h-5" />
@@ -1665,8 +1720,38 @@ export const ParentDashboard: React.FC = () => {
                 </div>
 
                 <div
+                  onClick={() => setActiveTab('digital_diary')}
+                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-[#047857]/10 text-[#047857] border border-[#7CC21F]/30 flex items-center justify-center shrink-0">
+                    <BookText className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-sm">{isMl ? 'ഡിജിറ്റൽ ഡയറി' : 'Digital Diary'}</h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {isMl ? 'ദൈനംദിന ഗൃഹപാഠങ്ങൾ, ക്ലാസ് കുറിപ്പുകൾ, ഡയറി വിവരങ്ങൾ.' : 'Daily homework, classroom notes, and diary updates.'}
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  onClick={() => setActiveTab('academic_calendar')}
+                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-[#047857]/10 text-[#047857] border border-[#7CC21F]/30 flex items-center justify-center shrink-0">
+                    <CalendarDays className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-sm">{isMl ? 'അക്കാദമിക് കലണ്ടർ' : 'Academic Calendar'}</h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {isMl ? 'സ്ഥാപനത്തിന്റെ സമയക്രമം, പരീക്ഷാ തീയതികൾ, വാർഷിക പരിപാടികൾ.' : 'Institution schedules, examination dates, and annual events.'}
+                    </p>
+                  </div>
+                </div>
+
+                <div
                   onClick={() => setActiveTab('news')}
-                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-xs transition cursor-pointer flex items-start gap-4"
+                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
                 >
                   <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
                     <Newspaper className="w-5 h-5" />
@@ -1681,7 +1766,7 @@ export const ParentDashboard: React.FC = () => {
 
                 <div
                   onClick={() => setActiveTab('notification')}
-                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-xs transition cursor-pointer flex items-start gap-4"
+                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
                 >
                   <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
                     <Bell className="w-5 h-5" />
@@ -1696,7 +1781,7 @@ export const ParentDashboard: React.FC = () => {
 
                 <div
                   onClick={() => setActiveTab('about')}
-                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-xs transition cursor-pointer flex items-start gap-4"
+                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
                 >
                   <div className="w-10 h-10 rounded-xl bg-emerald-900 text-amber-300 flex items-center justify-center shrink-0">
                     <Sparkles className="w-5 h-5" />
@@ -2258,7 +2343,6 @@ export const ParentDashboard: React.FC = () => {
                 childPayments.forEach(p => {
                   (p.tuitionFeeMonths || []).forEach(m => paidMonthsSet.add(m));
                 });
-                const totalPaidAmount = childPayments.reduce((sum, p) => sum + (Number(p.totalAmount) || 0), 0);
                 const settledMonthsCount = paidMonthsSet.size;
 
                 // Extract student's class number (e.g., 'Class 7' -> 7, 'cls_7' -> 7, 'Class 9' -> 9)
@@ -2320,6 +2404,75 @@ export const ParentDashboard: React.FC = () => {
                   return sum;
                 }, 0);
 
+                // Tab-specific receipt filtering (Tuition Fee Ledger vs Special Fee Ledger)
+                const isTuitionReceipt = (p: FeePayment): boolean => {
+                  if (p.feeCategory === 'tuition') return true;
+                  if (p.feeCategory === 'special') return false;
+                  return (p.tuitionFeeMonths || []).length > 0 || Number(p.tuitionFeeAmount) > 0;
+                };
+
+                const isSpecialReceipt = (p: FeePayment): boolean => {
+                  if (p.feeCategory === 'special') return true;
+                  if (p.feeCategory === 'tuition') return false;
+                  const hasComponents = Boolean(
+                    p.specialFeeComponents &&
+                      Object.values(p.specialFeeComponents).some(v => Number(v) > 0)
+                  );
+                  return (
+                    Boolean(p.specialFeeType) ||
+                    Number(p.specialFeeAmount) > 0 ||
+                    Number(p.donationAmount) > 0 ||
+                    hasComponents ||
+                    (p.tuitionFeeMonths || []).length === 0
+                  );
+                };
+
+                const getSpecialFeeDetails = (p: FeePayment): string => {
+                  const details: string[] = [];
+                  if (p.specialFeeType) {
+                    details.push(String(p.specialFeeType));
+                  }
+                  const c = p.specialFeeComponents;
+                  if (c) {
+                    if (Number(c.podhuPareeksha) > 0 && !details.some(d => /public|podhu/i.test(d))) {
+                      details.push('Public Exam Fee');
+                    }
+                    if (Number(c.desheeyaPariksha) > 0 && !details.some(d => /terminal|desheeya|exam/i.test(d))) {
+                      details.push('Terminal Exam Fee');
+                    }
+                    if (Number(c.vikasanam) > 0 && !details.some(d => /hikma|vikasanam/i.test(d))) {
+                      details.push('Hikma Exam Fee');
+                    }
+                    if ((Number(c.councilFund) > 0 || Number(c.unifiedCouncilFund) > 0) && !details.some(d => /council/i.test(d))) {
+                      details.push('Council Fund');
+                    }
+                    if (Number(c.ccaFund) > 0 && !details.some(d => /cca/i.test(d))) {
+                      details.push('CCA Fund');
+                    }
+                    if (Number(c.halfYearlyExam) > 0 && !details.some(d => /half/i.test(d))) {
+                      details.push('Half-Yearly Exam Fee');
+                    }
+                    if (Number(c.annualExam) > 0 && !details.some(d => /annual/i.test(d))) {
+                      details.push('Annual Exam Fee');
+                    }
+                  }
+                  if (Number(p.donationAmount) > 0 && !details.some(d => /donation|other/i.test(d))) {
+                    details.push('Donation / Other');
+                  }
+                  if (details.length > 0) {
+                    return details.join(', ');
+                  }
+                  if (p.notes) {
+                    return p.notes;
+                  }
+                  return 'Special / Exam Fee';
+                };
+
+                const filteredReceipts =
+                  activeFeeTab === 'tuition'
+                    ? childPayments.filter(isTuitionReceipt)
+                    : childPayments.filter(isSpecialReceipt);
+
                 return (
                   <div className="space-y-6">
                     {/* Standardized Header & Summary KPI Card */}
@@ -2335,30 +2488,40 @@ export const ParentDashboard: React.FC = () => {
                         onBack={() => setActiveTab('home')}
                       />
 
-                      {/* Summary KPI Strip */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
-                        <div className="bg-slate-50/70 p-4 rounded-xl border border-slate-200">
-                          <span className="text-[11px] font-bold text-slate-500 uppercase block">Tuition Installments Settled</span>
-                          <span className="text-2xl font-black text-emerald-900 font-mono mt-1 block">
-                            {settledMonthsCount} / 12 Months
+                      {/* Summary KPI Strip: 2 Side-by-Side Stat Cards */}
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-2xs min-w-0">
+                          <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wide block leading-snug">
+                            Tuition Installments Settled
                           </span>
-                          <span className="text-[10px] text-slate-400">Academic Year 2026–2027</span>
+                          <div className="mt-1 flex items-baseline flex-wrap gap-x-1.5">
+                            <span className="text-xl sm:text-2xl font-black text-[#047857] font-mono leading-tight">
+                              {settledMonthsCount} / 12
+                            </span>
+                            <span className="text-xs font-semibold text-slate-500">
+                              Months
+                            </span>
+                          </div>
+                          <span className="text-[10px] sm:text-[11px] text-slate-400 mt-1 block">
+                            2026–2027
+                          </span>
                         </div>
 
-                        <div className="bg-slate-50/70 p-4 rounded-xl border border-slate-200">
-                          <span className="text-[11px] font-bold text-slate-500 uppercase block">Total Fees Paid</span>
-                          <span className="text-2xl font-black text-slate-900 font-mono mt-1 block">
-                            ₹{totalPaidAmount.toLocaleString('en-IN')}
+                        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-2xs min-w-0">
+                          <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wide block leading-snug">
+                            Official Receipts
                           </span>
-                          <span className="text-[10px] text-slate-400">Tuition + Special &amp; Exam Funds</span>
-                        </div>
-
-                        <div className="bg-slate-50/70 p-4 rounded-xl border border-slate-200">
-                          <span className="text-[11px] font-bold text-slate-500 uppercase block">Official Receipts</span>
-                          <span className="text-2xl font-black text-purple-900 font-mono mt-1 block">
-                            {childPayments.length} Receipts
+                          <div className="mt-1 flex items-baseline flex-wrap gap-x-1.5">
+                            <span className="text-xl sm:text-2xl font-black text-purple-900 font-mono leading-tight">
+                              {childPayments.length}
+                            </span>
+                            <span className="text-xs font-semibold text-slate-500">
+                              {childPayments.length === 1 ? 'Receipt' : 'Receipts'}
+                            </span>
+                          </div>
+                          <span className="text-[10px] sm:text-[11px] text-slate-400 mt-1 block">
+                            Issued by Madrasa Office
                           </span>
-                          <span className="text-[10px] text-slate-400">Issued by Madrasa Office</span>
                         </div>
                       </div>
                     </div>
@@ -2405,39 +2568,90 @@ export const ParentDashboard: React.FC = () => {
                       </div>
 
                       {/* TAB 1: Tuition Fee Ledger (12-Month Grid Layout) */}
-                      {activeFeeTab === 'tuition' && (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 pt-1">
-                          {TUITION_FEE_MONTHS.map(month => {
-                            const isPaid = paidMonthsSet.has(month);
-                            return (
-                              <div
-                                key={month}
-                                className={`p-3 rounded-xl border text-center transition ${
-                                  isPaid
-                                    ? 'bg-emerald-50/80 border-emerald-300 text-emerald-950 shadow-2xs'
-                                    : 'bg-slate-50 border-slate-200 text-slate-400'
-                                }`}
-                              >
-                                <div className="text-[10px] font-bold uppercase tracking-wider mb-1">
-                                  {month.split(' ')[0]}
+                      {activeFeeTab === 'tuition' && (() => {
+                        const now = new Date();
+                        const currentYear = now.getFullYear();
+                        const currentMonth = now.getMonth();
+                        const currentDay = now.getDate();
+                        const monthIndexMap: Record<string, number> = {
+                          january: 0,
+                          february: 1,
+                          march: 2,
+                          april: 3,
+                          may: 4,
+                          june: 5,
+                          july: 6,
+                          august: 7,
+                          september: 8,
+                          october: 9,
+                          november: 10,
+                          december: 11,
+                        };
+
+                        return (
+                          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 pt-1">
+                            {TUITION_FEE_MONTHS.map(month => {
+                              const [monthLabel, yearLabel] = month.split(' ');
+                              const targetMonth = monthIndexMap[monthLabel.toLowerCase()] ?? -1;
+                              const targetYear = parseInt(yearLabel, 10);
+                              const isPaid = paidMonthsSet.has(month);
+                              const isPastMonth =
+                                targetYear < currentYear ||
+                                (targetYear === currentYear && targetMonth < currentMonth);
+                              const isCurrentMonth =
+                                targetYear === currentYear && targetMonth === currentMonth;
+
+                              const status: 'paid' | 'due_now' | 'overdue' | 'upcoming' = isPaid
+                                ? 'paid'
+                                : isPastMonth || (isCurrentMonth && currentDay > 10)
+                                  ? 'overdue'
+                                  : isCurrentMonth && currentDay <= 10
+                                    ? 'due_now'
+                                    : 'upcoming';
+
+                              const cardClass =
+                                status === 'paid'
+                                  ? 'bg-emerald-50/70 border-emerald-300 text-emerald-950 shadow-2xs'
+                                  : status === 'due_now'
+                                    ? 'bg-amber-50 border-amber-400 text-amber-950 shadow-2xs'
+                                    : status === 'overdue'
+                                      ? 'bg-rose-50 border-rose-400 text-rose-950 shadow-2xs'
+                                      : 'bg-slate-50/60 border-slate-200 text-slate-400';
+
+                              return (
+                                <div
+                                  key={month}
+                                  className={`p-3 rounded-xl border text-center transition ${cardClass}`}
+                                >
+                                  <div className="text-[10px] font-bold uppercase tracking-wider mb-1">
+                                    {monthLabel}
+                                  </div>
+                                  <div className="text-xs font-mono font-black mb-1">
+                                    {yearLabel}
+                                  </div>
+                                  {status === 'paid' ? (
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-full border border-emerald-200 shadow-2xs">
+                                      ✓ Paid
+                                    </span>
+                                  ) : status === 'due_now' ? (
+                                    <span className="inline-block text-[10px] font-bold text-amber-800 bg-amber-100/90 px-2 py-0.5 rounded-full border border-amber-300">
+                                      Pay by 10th
+                                    </span>
+                                  ) : status === 'overdue' ? (
+                                    <span className="inline-block text-[10px] font-bold text-rose-700 bg-rose-100/90 px-2 py-0.5 rounded-full border border-rose-300">
+                                      Overdue
+                                    </span>
+                                  ) : (
+                                    <span className="inline-block text-[10px] font-medium text-slate-500 bg-slate-200/60 px-2 py-0.5 rounded-full">
+                                      Upcoming
+                                    </span>
+                                  )}
                                 </div>
-                                <div className="text-xs font-mono font-black mb-1">
-                                  {month.split(' ')[1]}
-                                </div>
-                                {isPaid ? (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-full border border-emerald-200 shadow-2xs">
-                                    ✓ Paid
-                                  </span>
-                                ) : (
-                                  <span className="inline-block text-[10px] font-medium text-slate-400 bg-slate-200/60 px-2 py-0.5 rounded-full">
-                                    Pending
-                                  </span>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
+                              );
+                            })}
+                          </div>
+                        );
+                      })()}
 
                       {/* TAB 2: Special Fee Ledger (Dynamic Class-Based UI) */}
                       {activeFeeTab === 'special' && (
@@ -2586,17 +2800,17 @@ export const ParentDashboard: React.FC = () => {
                       )}
                     </div>
 
-                    {/* Receipts History Table */}
+                    {/* Receipts History Table (Filtered by Active Ledger Tab) */}
                     <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                       <div className="p-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
                         <h4 className="text-sm font-bold text-slate-900">
-                          Payment Receipts History ({childPayments.length})
+                          Payment Receipts History ({filteredReceipts.length})
                         </h4>
                       </div>
 
-                      {childPayments.length === 0 ? (
+                      {filteredReceipts.length === 0 ? (
                         <div className="p-8 text-center text-xs text-slate-400">
-                          No fee payment receipts recorded yet for {selectedChild?.nameEn}.
+                          No receipts recorded yet
                         </div>
                       ) : (
                         <div
@@ -2608,13 +2822,15 @@ export const ParentDashboard: React.FC = () => {
                               <tr className="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
                                 <th className="py-2.5 px-3">Receipt #</th>
                                 <th className="py-2.5 px-3">Date</th>
-                                <th className="py-2.5 px-3">Tuition Months Covered</th>
+                                <th className="py-2.5 px-3">
+                                  {activeFeeTab === 'tuition' ? 'Tuition Months Covered' : 'Fee Details'}
+                                </th>
                                 <th className="py-2.5 px-3 text-right">Amount (₹)</th>
                                 <th className="py-2.5 px-3 text-right">Action</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
-                              {childPayments.map(p => (
+                              {filteredReceipts.map(p => (
                                 <tr key={p.id} className="hover:bg-slate-50 transition">
                                   <td className="py-2.5 px-3 font-mono font-bold text-emerald-900">
                                     {p.receiptNo}
@@ -2623,9 +2839,11 @@ export const ParentDashboard: React.FC = () => {
                                     {p.date}
                                   </td>
                                   <td className="py-2.5 px-3 text-slate-700">
-                                    {(p.tuitionFeeMonths || []).length > 0
-                                      ? p.tuitionFeeMonths.join(', ')
-                                      : 'Special / Exam Fee'}
+                                    {activeFeeTab === 'tuition'
+                                      ? (p.tuitionFeeMonths || []).length > 0
+                                        ? p.tuitionFeeMonths.join(', ')
+                                        : 'Tuition Fee'
+                                      : getSpecialFeeDetails(p)}
                                   </td>
                                   <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900">
                                     ₹{p.totalAmount.toLocaleString('en-IN')}
@@ -3126,6 +3344,16 @@ export const ParentDashboard: React.FC = () => {
               onBack={() => setActiveTab('home')}
               isMl={isMl}
             />
+          )}
+
+          {/* TAB: DIGITAL DIARY */}
+          {activeTab === 'digital_diary' && (
+            <PortalModuleEmptyView type="digital_diary" onBack={() => setActiveTab('home')} isMl={isMl} />
+          )}
+
+          {/* TAB: ACADEMIC CALENDAR */}
+          {activeTab === 'academic_calendar' && (
+            <PortalModuleEmptyView type="academic_calendar" onBack={() => setActiveTab('home')} isMl={isMl} />
           )}
 
           {/* TAB: QUIZ (Placeholder) */}

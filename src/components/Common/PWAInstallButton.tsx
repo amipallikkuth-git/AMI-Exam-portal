@@ -23,9 +23,9 @@ export const PWAInstallButton: React.FC<Props> = ({ className = '', variant = 'p
   if (isInstallable) {
     if (variant === 'banner') {
       return (
-        <div className={`p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-2xs ${className}`}>
+        <div className={`p-4 bg-[#F7FBF6] border border-[#7CC21F]/50 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-2xs ${className}`}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-800 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-[#047857] border-b-2 border-[#7CC21F] text-white flex items-center justify-center shrink-0 shadow-xs">
               <Smartphone className="w-5 h-5" />
             </div>
             <div>
@@ -36,7 +36,7 @@ export const PWAInstallButton: React.FC<Props> = ({ className = '', variant = 'p
           <button
             type="button"
             onClick={install}
-            className="flex items-center gap-1.5 px-4 py-2 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#047857] hover:bg-[#065f46] border-b-2 border-[#7CC21F] focus:ring-2 focus:ring-[#7CC21F] text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Install App</span>
@@ -49,7 +49,7 @@ export const PWAInstallButton: React.FC<Props> = ({ className = '', variant = 'p
       <button
         type="button"
         onClick={install}
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 rounded-xl transition shadow-2xs cursor-pointer ${className}`}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-white bg-[#047857] hover:bg-[#065f46] ring-1 ring-[#7CC21F]/50 rounded-xl transition shadow-2xs cursor-pointer ${className}`}
         title={`Install ${appName} on your device`}
       >
         <Download className="w-3.5 h-3.5" />
@@ -77,7 +77,7 @@ export const PWAInstallButton: React.FC<Props> = ({ className = '', variant = 'p
             <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-800 text-white flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-[#047857] border-b-2 border-[#7CC21F] text-white flex items-center justify-center">
                     <Smartphone className="w-4 h-4" />
                   </div>
                   <h3 className="text-sm font-bold text-slate-900">Install on iPhone / iPad</h3>
@@ -108,7 +108,7 @@ export const PWAInstallButton: React.FC<Props> = ({ className = '', variant = 'p
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
-                className="mt-5 w-full py-2 bg-emerald-800 text-white font-bold rounded-xl text-xs hover:bg-emerald-900 transition"
+                className="mt-5 w-full py-2 bg-[#047857] border-b-2 border-[#7CC21F] text-white font-bold rounded-xl text-xs hover:bg-[#065f46] transition"
               >
                 Got It
               </button>

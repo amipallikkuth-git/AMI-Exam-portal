@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { LogOut, User as UserIcon, Cloud, CloudOff } from 'lucide-react';
+import { useNavigation } from '../context/NavigationContext';
+import { LogOut, User as UserIcon, Cloud, CloudOff, Menu } from 'lucide-react';
 import { isFirestoreQuotaExhausted, QUOTA_STATUS_EVENT } from '../services/firebase';
 import { PWAInstallButton } from './Common/PWAInstallButton';
 import { NotificationBell } from './Common/NotificationBell';
@@ -12,6 +13,7 @@ export const fetchCache = 'force-no-store';
 
 export const Navbar: React.FC = () => {
   const { user, lang, setLang, t, logout, institutionSettings } = useAuth();
+  const { isDrawerOpen, toggleDrawer } = useNavigation();
   const [isQuotaExhausted, setIsQuotaExhausted] = useState<boolean>(() => isFirestoreQuotaExhausted());
 
   useEffect(() => {
@@ -54,12 +56,23 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="bg-white/75 backdrop-blur-md border-b border-white/60 sticky top-0 z-40 shadow-xs print:hidden">
+    <header className="bg-white/90 backdrop-blur-md border-b-2 border-[#7CC21F]/60 sticky top-0 z-40 shadow-xs print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-4">
-          {/* Brand Logo & Name */}
+          {/* Hamburger Menu Trigger + Brand Logo & Name */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white/95 border border-emerald-900/10 flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
+            {user && (
+              <button
+                type="button"
+                onClick={toggleDrawer}
+                aria-label={lang === 'ml' ? 'നാവിഗേഷൻ മെനു തുറക്കുക' : 'Open navigation menu'}
+                aria-expanded={isDrawerOpen}
+                className="p-1.5 sm:p-2 -ml-1 rounded-xl text-[#047857] hover:bg-[#F7FBF6] active:bg-emerald-100/70 border border-transparent hover:border-[#7CC21F]/50 focus:outline-none focus:ring-2 focus:ring-[#7CC21F] transition cursor-pointer shrink-0"
+              >
+                <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
+              </button>
+            )}
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#047857]/15 ring-1 ring-[#7CC21F]/35 flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
               <img
                 src="/logo.png"
                 alt="Al Madrasathul Islamiya Pallikkuth"
@@ -96,7 +109,7 @@ export const Navbar: React.FC = () => {
             ) : (
               <div
                 title="Connected to Firebase Cloud Firestore for real-time synchronization."
-                className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 bg-white/70 border border-emerald-200 text-emerald-800 rounded-lg text-[11px] font-medium shadow-2xs"
+                className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 bg-white/85 border border-[#7CC21F]/40 text-[#047857] rounded-lg text-[11px] font-medium shadow-2xs"
               >
                 <Cloud className="w-3.5 h-3.5 text-[#047857] shrink-0" />
                 <span>Cloud Synced</span>
@@ -104,19 +117,19 @@ export const Navbar: React.FC = () => {
             )}
 
             {/* Language Switcher */}
-            <div className="flex items-center bg-white/60 backdrop-blur-xs p-0.5 rounded-lg border border-white/60 shadow-2xs">
+            <div className="flex items-center bg-[#F7FBF6] p-0.5 rounded-lg border border-[#047857]/15 shadow-2xs">
               <button
                 onClick={() => setLang('en')}
-                className={`px-2 py-1 text-xs font-semibold rounded-md transition ${
-                  lang === 'en' ? 'bg-[#047857] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                className={`px-2 py-1 text-xs font-semibold rounded-md transition cursor-pointer ${
+                  lang === 'en' ? 'bg-[#047857] text-white shadow-xs ring-1 ring-[#7CC21F]/50' : 'text-slate-600 hover:text-[#047857]'
                 }`}
               >
                 EN
               </button>
               <button
                 onClick={() => setLang('ml')}
-                className={`px-2 py-1 text-xs font-semibold rounded-md transition ${
-                  lang === 'ml' ? 'bg-[#047857] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                className={`px-2 py-1 text-xs font-semibold rounded-md transition cursor-pointer ${
+                  lang === 'ml' ? 'bg-[#047857] text-white shadow-xs ring-1 ring-[#7CC21F]/50' : 'text-slate-600 hover:text-[#047857]'
                 }`}
               >
                 ML

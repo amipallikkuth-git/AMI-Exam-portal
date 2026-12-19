@@ -32,13 +32,13 @@ export const LoginForm: React.FC = () => {
 
   return (
     <div className="w-full max-w-sm sm:max-w-md mx-auto my-auto">
-      <div className="bg-white/75 backdrop-blur-md rounded-2xl sm:rounded-3xl shadow-xl sm:shadow-2xl border border-white/60 overflow-hidden">
+      <div className="bg-white rounded-2xl sm:rounded-3xl shadow-xl sm:shadow-2xl border border-[#047857]/15 overflow-hidden">
         {/* Madrasa Top Banner */}
-        <div className="bg-gradient-to-r from-emerald-950 via-emerald-900 to-[#047857] text-white px-4 py-3.5 sm:px-6 sm:py-5 text-center relative border-b border-white/20">
-          <div className="font-serif text-emerald-300 text-xs sm:text-sm mb-1 sm:mb-1.5" dir="rtl">
+        <div className="bg-gradient-to-br from-[#065f46] via-[#047857] to-[#059669] text-white px-4 py-4 sm:px-6 sm:py-5 text-center relative border-b-2 border-[#7CC21F]">
+          <div className="font-serif text-[#c8f087] text-xs sm:text-sm mb-1.5" dir="rtl">
             بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
           </div>
-          <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white/95 backdrop-blur-xs rounded-full mx-auto flex items-center justify-center mb-1.5 sm:mb-2 shadow-md border border-white/25 overflow-hidden">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white rounded-full mx-auto flex items-center justify-center mb-2 shadow-md ring-2 ring-[#7CC21F]/70 overflow-hidden">
             <img
               src="/logo.png"
               alt="Al Madrasathul Islamiya Pallikkuth"
@@ -50,13 +50,13 @@ export const LoginForm: React.FC = () => {
               ? institutionSettings?.madrasaNameMl || institutionSettings?.institutionNameMl || institutionSettings?.madrasaNameEn || 'അൽ മദ്റസത്തുൽ ഇസ്ലാമിയ്യ'
               : institutionSettings?.madrasaNameEn || institutionSettings?.institutionName || institutionSettings?.madrasaNameMl || 'Islamic Madrasa Portal'}
           </h1>
-          <p className="text-[10px] sm:text-xs font-semibold text-emerald-300 mt-0.5 tracking-wide">
+          <p className="text-[10px] sm:text-xs font-semibold text-[#c8f087] mt-0.5 tracking-wide">
             {institutionSettings?.institutionSubtitle || (isMl ? institutionSettings?.locationMl : institutionSettings?.locationEn) || 'Islamic Education & Digital Learning'}
           </p>
         </div>
 
         {/* Login Form */}
-        <div className="p-4 sm:p-6 bg-white/40">
+        <div className="p-4 sm:p-6 bg-white">
           {displayError && (
             <div className="mb-3 p-2.5 rounded-xl bg-rose-50/90 border border-rose-200 text-rose-800 text-xs space-y-2 shadow-2xs">
               <div className="flex items-start gap-2">
@@ -99,7 +99,7 @@ export const LoginForm: React.FC = () => {
                   value={username}
                   onChange={e => setUsername(e.target.value)}
                   placeholder="e.g. admin, teacher, parent"
-                  className="w-full pl-9 pr-3 py-2 sm:py-2.5 text-sm border border-emerald-900/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#047857] focus:border-transparent bg-white/80 backdrop-blur-xs text-slate-800 placeholder:text-slate-400 shadow-2xs focus:bg-white transition"
+                  className="w-full pl-9 pr-3 py-2 sm:py-2.5 text-sm border border-[#047857]/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7CC21F] focus:border-[#047857] bg-[#F7FBF6] text-slate-800 placeholder:text-slate-400 shadow-2xs focus:bg-white transition"
                   required
                 />
               </div>
@@ -118,7 +118,7 @@ export const LoginForm: React.FC = () => {
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-9 pr-3 py-2 sm:py-2.5 text-sm border border-emerald-900/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#047857] focus:border-transparent bg-white/80 backdrop-blur-xs text-slate-800 placeholder:text-slate-400 shadow-2xs focus:bg-white transition"
+                  className="w-full pl-9 pr-3 py-2 sm:py-2.5 text-sm border border-[#047857]/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7CC21F] focus:border-[#047857] bg-[#F7FBF6] text-slate-800 placeholder:text-slate-400 shadow-2xs focus:bg-white transition"
                   required
                 />
               </div>
@@ -127,10 +127,10 @@ export const LoginForm: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full mt-2 sm:mt-3 py-2.5 sm:py-3 px-4 bg-[#047857] hover:bg-[#065f46] text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm cursor-pointer"
+              className="w-full mt-2 sm:mt-3 py-2.5 sm:py-3 px-4 bg-[#047857] hover:bg-[#065f46] text-white font-semibold rounded-xl shadow-md hover:shadow-lg border-b-2 border-[#7CC21F] focus:outline-none focus:ring-2 focus:ring-[#7CC21F] focus:ring-offset-1 transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm cursor-pointer"
             >
               {isSubmitting ? 'Authenticating...' : 'Sign In to Portal'}
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 text-[#b9e86f]" />
             </button>
           </form>
         </div>

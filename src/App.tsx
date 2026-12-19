@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { NavigationProvider } from './context/NavigationContext';
 import { Navbar } from './components/Navbar';
+import { NavigationDrawer } from './components/Common/NavigationDrawer';
 import { LoginForm } from './components/Auth/LoginForm';
 import { AdminDashboard } from './components/Admin/AdminDashboard';
 import { TeacherDashboard } from './components/Teacher/TeacherDashboard';
@@ -35,6 +37,9 @@ const AppContent: React.FC = () => {
     <div className={`min-h-screen min-h-[100dvh] flex-1 flex flex-col bg-transparent text-slate-800 font-sans selection:bg-emerald-100 selection:text-emerald-900 ${!user ? 'h-[100dvh] overflow-hidden justify-between' : ''}`}>
       <Navbar />
 
+      {/* Slide-out Left Navigation Drawer (rendered outside header backdrop-blur context) */}
+      {user && <NavigationDrawer />}
+
       <main className={`flex-1 max-w-7xl w-full mx-auto px-2 sm:px-6 lg:px-8 flex flex-col ${!user ? 'py-2 sm:py-4 items-center justify-center' : 'py-2 sm:py-3'}`}>
         {!user ? (
           <LoginForm />
@@ -67,7 +72,9 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <AppContent />
+        <NavigationProvider>
+          <AppContent />
+        </NavigationProvider>
       </AuthProvider>
     </ErrorBoundary>
   );

@@ -111,7 +111,7 @@ export const PWABottomNav: React.FC<PWABottomNavProps> = ({
   return (
     <nav
       aria-label="Mobile PWA Navigation"
-      className={`pwa-bottom-nav fixed bottom-0 left-0 right-0 shrink-0 w-full z-50 bg-white/90 backdrop-blur-md border-t border-slate-200/80 shadow-md select-none print:hidden items-center justify-around px-2 pt-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] ${
+      className={`pwa-bottom-nav fixed bottom-0 left-0 right-0 shrink-0 w-full z-50 bg-white/95 backdrop-blur-md border-t border-[#7CC21F]/40 shadow-md select-none print:hidden items-center justify-around px-2 pt-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] ${
         isStandalone ? 'max-md:flex' : ''
       }`}
     >
@@ -126,12 +126,18 @@ export const PWABottomNav: React.FC<PWABottomNavProps> = ({
               key={item.id}
               type="button"
               onClick={() => handleTabClick(item.id)}
-              className={`flex flex-col items-center justify-center py-1.5 px-1 transition-colors duration-150 active:scale-95 cursor-pointer ${
+              className={`relative flex flex-col items-center justify-center py-1.5 px-1 transition-colors duration-150 active:scale-95 cursor-pointer ${
                 isActive
                   ? 'text-[#047857]'
-                  : 'text-gray-500 hover:text-gray-700'
+                  : 'text-slate-500 hover:text-[#047857]'
               }`}
             >
+              {isActive && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1 left-1/2 -translate-x-1/2 w-8 h-[3px] rounded-full bg-[#7CC21F]"
+                />
+              )}
               <div className="relative">
                 <Icon
                   className={`w-5 h-5 transition-transform duration-150 ${
@@ -141,7 +147,7 @@ export const PWABottomNav: React.FC<PWABottomNavProps> = ({
               </div>
               <span
                 className={`text-[10px] mt-1 font-semibold leading-none truncate max-w-[75px] ${
-                  isActive ? 'text-[#047857] font-bold' : 'text-gray-500'
+                  isActive ? 'text-[#047857] font-bold' : 'text-slate-500'
                 }`}
               >
                 {label}

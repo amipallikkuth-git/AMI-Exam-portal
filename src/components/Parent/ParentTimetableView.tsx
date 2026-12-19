@@ -14,7 +14,6 @@ import {
   TIMETABLE_DAYS,
   DAY_INDEX_TO_NAME,
   DAY_NAME_ML,
-  getPeriodTimings,
   getTimingForPeriod,
   getWorkingDaysForClass,
   getTimetableDisplayDay,
@@ -209,7 +208,7 @@ export const ParentTimetableView: React.FC<ParentTimetableViewProps> = ({
 
         {/* Row 2 & Row 3: [Current Day & Date Text] above left-aligned [Next Day Preview (After 5 PM)] */}
         <div className="flex flex-col items-start gap-1.5">
-          <p className="text-xs sm:text-sm font-semibold text-emerald-800">
+          <p className="text-xs sm:text-sm font-semibold text-[#047857]">
             {currentDayDateLabel}
           </p>
           {viewMode === 'daily' && displayTimeState.rolledOver && (
@@ -227,7 +226,7 @@ export const ParentTimetableView: React.FC<ParentTimetableViewProps> = ({
               onClick={() => setViewMode('daily')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                 viewMode === 'daily'
-                  ? 'bg-emerald-800 text-white shadow-xs'
+                  ? 'bg-[#047857] text-white shadow-xs ring-1 ring-[#7CC21F]/50'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -238,7 +237,7 @@ export const ParentTimetableView: React.FC<ParentTimetableViewProps> = ({
               onClick={() => setViewMode('week')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                 viewMode === 'week'
-                  ? 'bg-emerald-800 text-white shadow-xs'
+                  ? 'bg-[#047857] text-white shadow-xs ring-1 ring-[#7CC21F]/50'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -251,7 +250,7 @@ export const ParentTimetableView: React.FC<ParentTimetableViewProps> = ({
       {/* Main Content */}
       {loading ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-emerald-700 mx-auto mb-2" />
+          <Loader2 className="w-8 h-8 animate-spin text-[#047857] mx-auto mb-2" />
           <p className="text-xs text-slate-500 font-medium">
             {isMl ? 'ടൈംടേബിൾ ലോഡ് ചെയ്യുന്നു...' : 'Loading class timetable...'}
           </p>
@@ -275,7 +274,7 @@ export const ParentTimetableView: React.FC<ParentTimetableViewProps> = ({
               <button
                 type="button"
                 onClick={() => setViewMode('week')}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold rounded-xl cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#047857] hover:bg-[#065f46] border-b-2 border-[#7CC21F] text-white text-xs font-bold rounded-xl cursor-pointer transition"
               >
                 <CalendarDays className="w-4 h-4" />
                 <span>Full Week View</span>
@@ -292,18 +291,13 @@ export const ParentTimetableView: React.FC<ParentTimetableViewProps> = ({
           </div>
         ) : (
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="px-4 sm:px-5 py-3.5 bg-emerald-900 text-white flex flex-wrap items-center justify-between gap-2">
+            <div className="px-4 sm:px-5 py-3.5 bg-[#047857] border-b-2 border-[#7CC21F] text-white flex items-center">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-amber-300" />
+                <Calendar className="w-4 h-4 text-[#7CC21F] shrink-0" />
                 <span className="font-bold text-sm sm:text-base">
                   {displayTimeState.dayName} · {resolvedClassLabel}
                 </span>
               </div>
-              <span className="text-[11px] font-mono text-emerald-200">
-                {getPeriodTimings(displayTimeState.dayName)
-                  .map(t => `P${t.period}: ${t.label}`)
-                  .join(' · ')}
-              </span>
             </div>
 
             {isClassOffDay ? (
@@ -329,20 +323,20 @@ export const ParentTimetableView: React.FC<ParentTimetableViewProps> = ({
                 {activeDayPeriods.map(item => (
                   <div
                     key={item.period}
-                    className="p-4 sm:px-5 flex items-center justify-between gap-3 hover:bg-emerald-50/40 transition"
+                    className="p-4 sm:px-5 flex items-center justify-between gap-3 hover:bg-[#F7FBF6] transition"
                   >
                     <div className="flex items-center gap-3.5">
-                      <div className="w-12 h-12 rounded-xl bg-emerald-800 text-white flex flex-col items-center justify-center shrink-0 shadow-xs">
-                        <span className="text-[9px] uppercase font-bold text-emerald-200">Period</span>
+                      <div className="w-12 h-12 rounded-xl bg-[#047857] border-b-2 border-[#7CC21F] text-white flex flex-col items-center justify-center shrink-0 shadow-xs">
+                        <span className="text-[9px] uppercase font-bold text-[#c8f087]">Period</span>
                         <span className="text-base font-extrabold leading-none">{item.period}</span>
                       </div>
                       <div>
                         <div className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
-                          <BookOpen className="w-4 h-4 text-emerald-700 shrink-0" />
+                          <BookOpen className="w-4 h-4 text-[#047857] shrink-0" />
                           <span>{item.subject}</span>
                         </div>
                         <div className="flex items-center gap-1.5 text-xs text-slate-500 font-mono mt-0.5">
-                          <Clock className="w-3.5 h-3.5 text-emerald-700" />
+                          <Clock className="w-3.5 h-3.5 text-[#047857]" />
                           <span>{getTimingForPeriod(displayTimeState.dayName, item.period)}</span>
                         </div>
                       </div>
