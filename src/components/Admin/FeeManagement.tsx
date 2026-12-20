@@ -111,6 +111,52 @@ export const FeeManagement: React.FC = () => {
 
   const isMl = lang === 'ml';
 
+  // Compare two payments latest-first (highest Receipt # first, then date, then createdAt)
+  const comparePaymentsLatestFirst = (a: FeePayment, b: FeePayment): number => {
+    const numA = parseInt(String(a.receiptNo || '').replace(/\D/g, ''), 10);
+    const numB = parseInt(String(b.receiptNo || '').replace(/\D/g, ''), 10);
+    if (!isNaN(numA) && !isNaN(numB) && numA !== numB) {
+      return numB - numA;
+    }
+    const dateA = String(a.date || '').trim().slice(0, 10);
+    const dateB = String(b.date || '').trim().slice(0, 10);
+    if (dateA && dateB && dateA !== dateB) {
+      return dateB.localeCompare(dateA);
+    }
+    const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    if (timeA !== timeB && !isNaN(timeA) && !isNaN(timeB)) {
+      return timeB - timeA;
+    }
+    return String(b.receiptNo || '').localeCompare(String(a.receiptNo || ''), undefined, { numeric: true });
+  };
+
+  // Resolve the date of the most recently recorded receipt (falls back to today if none exist)
+  const getLatestReceiptDate = (list?: FeePayment[]): string => {
+    const fallbackToday = new Date().toISOString().split('T')[0];
+    const source = list || payments;
+    if (!source || source.length === 0) return fallbackToday;
+
+    const validDated = source.filter(p => /^\d{4}-\d{2}-\d{2}/.test(String(p.date || '').trim()));
+    if (validDated.length === 0) return fallbackToday;
+
+    const latest = [...validDated].sort((a, b) => {
+      const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      if (!isNaN(timeA) && !isNaN(timeB) && timeA > 0 && timeB > 0 && timeA !== timeB) {
+        return timeB - timeA;
+      }
+      const numA = parseInt(String(a.receiptNo || '').replace(/\D/g, ''), 10);
+      const numB = parseInt(String(b.receiptNo || '').replace(/\D/g, ''), 10);
+      if (!isNaN(numA) && !isNaN(numB) && numA !== numB) {
+        return numB - numA;
+      }
+      return String(b.date || '').localeCompare(String(a.date || ''));
+    })[0];
+
+    return String(latest.date).trim().slice(0, 10) || fallbackToday;
+  };
+
   const refreshReceiptSequences = async (currentPayments?: FeePayment[]) => {
     try {
       const list = currentPayments || payments;
@@ -180,16 +226,11 @@ export const FeeManagement: React.FC = () => {
         ).values()
       );
       setStudents(sortStudentsBoysFirst(uniqueStudents));
-      const sortedPayments = (pData || []).slice().sort((a, b) => {
-        const numA = parseInt(String(a.receiptNo || '').replace(/\D/g, ''), 10);
-        const numB = parseInt(String(b.receiptNo || '').replace(/\D/g, ''), 10);
-        if (!isNaN(numA) && !isNaN(numB) && numA !== numB) {
-          return numA - numB;
-        }
-        return String(a.receiptNo || '').localeCompare(String(b.receiptNo || ''), undefined, { numeric: true });
-      });
+      const sortedPayments = (pData || []).slice().sort(comparePaymentsLatestFirst);
       setPayments(sortedPayments);
+      setPayDate(getLatestReceiptDate(sortedPayments));
       refreshReceiptSequences(sortedPayments);
+
     } catch (err) {
       console.error('Error loading fees data:', err);
     } finally {
@@ -272,7 +313,7 @@ export const FeeManagement: React.FC = () => {
     setSpecialFeeType('Terminal Exam Fee');
     setSpecialFeeAmount(150);
     setPayNotes('');
-    setPayDate(new Date().toISOString().split('T')[0]);
+    setPayDate(getLatestReceiptDate(payments));
     refreshReceiptSequences();
     setShowPayModal(true);
   };
@@ -288,10 +329,11 @@ export const FeeManagement: React.FC = () => {
     setSpecialFeeType('Terminal Exam Fee');
     setSpecialFeeAmount(150);
     setPayNotes('');
-    setPayDate(new Date().toISOString().split('T')[0]);
+    setPayDate(getLatestReceiptDate(payments));
     refreshReceiptSequences();
     setShowPayModal(true);
   };
+
 
   // Calculate totals for payment modal
   const tuitionAmount = paySelectedMonths.length * 300;
@@ -525,14 +567,8 @@ export const FeeManagement: React.FC = () => {
         (p.admissionNo?.toString() || '').toLowerCase().includes(q);
       return matchClass && matchQuery;
     })
-    .sort((a, b) => {
-      const numA = parseInt(String(a.receiptNo || '').replace(/\D/g, ''), 10);
-      const numB = parseInt(String(b.receiptNo || '').replace(/\D/g, ''), 10);
-      if (!isNaN(numA) && !isNaN(numB) && numA !== numB) {
-        return numA - numB;
-      }
-      return String(a.receiptNo || '').localeCompare(String(b.receiptNo || ''), undefined, { numeric: true });
-    });
+    .sort(comparePaymentsLatestFirst);
+
 
   // Overview metrics (accurate distribution into 3 specific categories: Tuition, Admission, Special)
   const totalCollections = payments.reduce((sum, p) => sum + (Number(p.totalAmount) || 0), 0);
