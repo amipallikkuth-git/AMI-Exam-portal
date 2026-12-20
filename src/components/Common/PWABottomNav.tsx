@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Home, Award, CalendarCheck, CreditCard, Users } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { getPortalIcon, PortalIconComponent } from '../../utils/portalIcons';
 
 export interface PWABottomNavProps {
   role: 'parent' | 'teacher';
@@ -12,7 +12,7 @@ interface NavItem {
   id: string;
   labelEn: string;
   labelMl: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: PortalIconComponent;
 }
 
 export const PWABottomNav: React.FC<PWABottomNavProps> = ({
@@ -45,25 +45,25 @@ export const PWABottomNav: React.FC<PWABottomNavProps> = ({
       id: 'home',
       labelEn: 'Home',
       labelMl: 'ഹോം',
-      icon: Home,
+      icon: getPortalIcon('parent', 'home'),
     },
     {
       id: 'report',
       labelEn: 'Result',
       labelMl: 'റിസൾട്ട്',
-      icon: Award,
+      icon: getPortalIcon('parent', 'report'),
     },
     {
       id: 'attendance',
       labelEn: 'Attendance',
       labelMl: 'ഹാജർ',
-      icon: CalendarCheck,
+      icon: getPortalIcon('parent', 'attendance'),
     },
     {
       id: 'fees',
       labelEn: 'Fees',
       labelMl: 'ഫീസ്',
-      icon: CreditCard,
+      icon: getPortalIcon('parent', 'fees'),
     },
   ];
 
@@ -72,25 +72,25 @@ export const PWABottomNav: React.FC<PWABottomNavProps> = ({
       id: 'home',
       labelEn: 'Home',
       labelMl: 'ഹോം',
-      icon: Home,
+      icon: getPortalIcon('teacher', 'home'),
     },
     {
       id: 'my_class',
       labelEn: 'My Class',
       labelMl: 'ക്ലാസ്',
-      icon: Users,
+      icon: getPortalIcon('teacher', 'my_class'),
     },
     {
       id: 'attendance',
       labelEn: 'Attendance',
       labelMl: 'ഹാജർ',
-      icon: CalendarCheck,
+      icon: getPortalIcon('teacher', 'attendance'),
     },
     {
       id: 'fees',
       labelEn: 'Fees',
       labelMl: 'ഫീസ്',
-      icon: CreditCard,
+      icon: getPortalIcon('teacher', 'fees'),
     },
   ];
 

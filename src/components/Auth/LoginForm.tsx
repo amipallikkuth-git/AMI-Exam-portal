@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { Lock, User, AlertCircle, ArrowRight, RefreshCw, Loader2, Check } from 'lucide-react';
+import { Lock, User, AlertCircle, ArrowRight, RefreshCw, Loader2, Check, Eye, EyeOff } from 'lucide-react';
 
 export const LoginForm: React.FC = () => {
   const { login, lang, institutionSettings, authError, clearAuthError, token, refreshUser, logout } = useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -55,8 +56,24 @@ export const LoginForm: React.FC = () => {
               ? institutionSettings?.madrasaNameMl || institutionSettings?.institutionNameMl || institutionSettings?.madrasaNameEn || 'അൽ മദ്റസത്തുൽ ഇസ്ലാമിയ്യ'
               : institutionSettings?.madrasaNameEn || institutionSettings?.institutionName || institutionSettings?.madrasaNameMl || 'Islamic Madrasa Portal'}
           </h1>
-          <p className="text-[10px] sm:text-xs font-semibold text-[#c8f087] mt-0.5 tracking-wide">
-            {institutionSettings?.institutionSubtitle || (isMl ? institutionSettings?.locationMl : institutionSettings?.locationEn) || 'Islamic Education & Digital Learning'}
+          <p className="text-[10px] sm:text-xs font-semibold text-[#c8f087] mt-0.5 tracking-wide text-center leading-snug">
+            {(() => {
+              const subtitleText =
+                institutionSettings?.institutionSubtitle ||
+                (isMl ? institutionSettings?.locationMl : institutionSettings?.locationEn) ||
+                'Islamic Education & Digital Learning';
+              const match = subtitleText.match(/^(.*?)\s*(Kerala\b.*)$/i);
+              if (match && match[1].trim()) {
+                return (
+                  <>
+                    {match[1].trim()}
+                    <br />
+                    {match[2].trim()}
+                  </>
+                );
+              }
+              return subtitleText;
+            })()}
           </p>
         </div>
 
@@ -119,13 +136,21 @@ export const LoginForm: React.FC = () => {
                   <Lock className="w-4 h-4" />
                 </div>
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-9 pr-3 py-2 sm:py-2.5 text-sm border border-[#047857]/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7CC21F] focus:border-[#047857] bg-[#F7FBF6] text-slate-800 placeholder:text-slate-400 shadow-2xs focus:bg-white transition"
+                  className="w-full pl-9 pr-11 py-2 sm:py-2.5 text-sm border border-[#047857]/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7CC21F] focus:border-[#047857] bg-[#F7FBF6] text-slate-800 placeholder:text-slate-400 shadow-2xs focus:bg-white transition"
                   required
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(prev => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-emerald-700 focus:outline-none cursor-pointer transition"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 

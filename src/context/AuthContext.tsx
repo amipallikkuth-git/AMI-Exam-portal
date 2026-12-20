@@ -23,6 +23,7 @@ interface AuthContextType {
   t: typeof translations['en'];
   institutionSettings: InstitutionSettings | null;
   updateInstitutionSettings: (newSettings: Partial<InstitutionSettings>) => Promise<void>;
+  updateCurrentUserProfile: (updates: Partial<User>) => void;
   setLang: (l: Language) => void;
   login: (username: string, pass: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
@@ -66,6 +67,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const clearAuthError = () => setAuthError(null);
+
+  const updateCurrentUserProfile = (updates: Partial<User>) => {
+    setUser(prev => {
+      if (!prev) return prev;
+      const merged: User = { ...prev, ...updates };
+      clientStorageApi.setCurrentUser(merged);
+      return merged;
+    });
+  };
 
   const runCacheBustingPurge = () => {
     if (cachePurgedRef.current) return;
@@ -586,6 +596,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         t,
         institutionSettings,
         updateInstitutionSettings,
+        updateCurrentUserProfile,
         setLang,
         login,
         logout,

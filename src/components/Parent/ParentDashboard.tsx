@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigation } from '../../context/NavigationContext';
+import { getPortalIcon } from '../../utils/portalIcons';
 import {
   User as AppUser,
   Student,
@@ -77,6 +78,7 @@ import {
   Youtube,
 } from 'lucide-react';
 import { PortalModuleEmptyView } from '../Common/PortalModuleEmptyView';
+import { ProfileEditView } from '../Common/ProfileEditView';
 import { collection, query, orderBy, limit } from 'firebase/firestore';
 import { db, safeOnSnapshot, isFirestoreQuotaExhausted } from '../../services/firebase';
 import { markNotificationAsRead } from '../../services/notificationService';
@@ -96,7 +98,8 @@ export type ParentPortalTab =
   | 'contact'
   | 'time_table'
   | 'quiz'
-  | 'lms';
+  | 'lms'
+  | 'edit_profile';
 
 
 export const ParentDashboard: React.FC = () => {
@@ -157,92 +160,92 @@ export const ParentDashboard: React.FC = () => {
     {
       id: 'home',
       label: isMl ? 'ഹോം' : 'Home',
-      icon: Home,
+      icon: getPortalIcon('parent', 'home'),
       onClick: () => setActiveTab('home'),
     },
     {
       id: 'attendance',
       label: isMl ? 'ഹാജർ' : 'Attendance',
-      icon: CalendarCheck,
+      icon: getPortalIcon('parent', 'attendance'),
       onClick: () => setActiveTab('attendance'),
     },
     {
       id: 'time_table',
       label: isMl ? 'ടൈംടേബിൾ' : 'Time table',
-      icon: Clock,
+      icon: getPortalIcon('parent', 'time_table'),
       onClick: () => setActiveTab('time_table'),
     },
     {
       id: 'result',
       label: isMl ? 'റിസൾട്ട്' : 'Result',
-      icon: Award,
+      icon: getPortalIcon('parent', 'report'),
       onClick: () => setActiveTab('report'),
     },
     {
       id: 'hikma_exam',
       label: isMl ? 'ഹിക്മ പരീക്ഷ' : 'Hikma Exam',
-      icon: Sparkles,
+      icon: getPortalIcon('parent', 'hikma_exam'),
       onClick: () => setActiveTab('hikma_exam'),
     },
     {
       id: 'fees',
       label: isMl ? 'ഫീസ്' : 'Fees',
-      icon: CreditCard,
+      icon: getPortalIcon('parent', 'fees'),
       onClick: () => setActiveTab('fees'),
     },
     {
       id: 'study_materials',
       label: isMl ? 'പഠന സാമഗ്രികൾ' : 'Study material',
-      icon: BookOpen,
+      icon: getPortalIcon('parent', 'study_materials'),
       onClick: () => setActiveTab('study_materials'),
     },
     {
       id: 'lms',
       label: 'LMS',
-      icon: GraduationCap,
+      icon: getPortalIcon('parent', 'lms'),
       onClick: () => setActiveTab('lms'),
     },
     {
       id: 'quiz',
       label: isMl ? 'ക്വിസ്' : 'Quiz',
-      icon: HelpCircle,
+      icon: getPortalIcon('parent', 'quiz'),
       onClick: () => setActiveTab('quiz'),
     },
     {
       id: 'digital_diary',
       label: isMl ? 'ഡിജിറ്റൽ ഡയറി' : 'Digital Diary',
-      icon: BookText,
+      icon: getPortalIcon('parent', 'digital_diary'),
       onClick: () => setActiveTab('digital_diary'),
     },
     {
       id: 'academic_calendar',
       label: isMl ? 'അക്കാദമിക് കലണ്ടർ' : 'Academic Calendar',
-      icon: CalendarDays,
+      icon: getPortalIcon('parent', 'academic_calendar'),
       onClick: () => setActiveTab('academic_calendar'),
     },
     // Informational tabs strictly at the end: News -> Notification -> Contact -> About
     {
       id: 'news',
       label: isMl ? 'വാർത്തകൾ' : 'News',
-      icon: Newspaper,
+      icon: getPortalIcon('parent', 'news'),
       onClick: () => setActiveTab('news'),
     },
     {
       id: 'notification',
       label: isMl ? 'അറിയിപ്പുകൾ' : 'Notification',
-      icon: Bell,
+      icon: getPortalIcon('parent', 'notification'),
       onClick: () => setActiveTab('notification'),
     },
     {
       id: 'contact',
       label: isMl ? 'ബന്ധപ്പെടുക' : 'Contact',
-      icon: PhoneCall,
+      icon: getPortalIcon('parent', 'contact'),
       onClick: () => setActiveTab('contact'),
     },
     {
       id: 'about',
       label: isMl ? 'ഞങ്ങളെക്കുറിച്ച്' : 'About',
-      icon: Sparkles,
+      icon: getPortalIcon('parent', 'about'),
       onClick: () => setActiveTab('about'),
     },
   ];
@@ -3354,6 +3357,11 @@ export const ParentDashboard: React.FC = () => {
           {/* TAB: ACADEMIC CALENDAR */}
           {activeTab === 'academic_calendar' && (
             <PortalModuleEmptyView type="academic_calendar" onBack={() => setActiveTab('home')} isMl={isMl} />
+          )}
+
+          {/* TAB: EDIT PROFILE */}
+          {activeTab === 'edit_profile' && (
+            <ProfileEditView onBack={() => setActiveTab('home')} />
           )}
 
           {/* TAB: QUIZ (Placeholder) */}

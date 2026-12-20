@@ -34,8 +34,10 @@ const AppContent: React.FC = () => {
     );
   }
 
+  const isStaffPortal = !showLoginView && (user.role === 'teacher' || user.role === 'admin');
+
   return (
-    <div className={`min-h-screen min-h-[100dvh] flex-1 flex flex-col bg-transparent text-slate-800 font-sans selection:bg-emerald-100 selection:text-emerald-900 ${showLoginView ? 'h-[100dvh] overflow-hidden justify-between' : ''}`}>
+    <div className={`min-h-screen min-h-[100dvh] flex-1 flex flex-col text-slate-800 font-sans selection:bg-emerald-100 selection:text-emerald-900 ${isStaffPortal ? 'bg-[#F4F7F6]' : 'bg-transparent'} ${showLoginView ? 'h-[100dvh] overflow-hidden justify-between' : ''}`}>
       <Navbar />
 
       {/* Slide-out Left Navigation Drawer (rendered outside header backdrop-blur context) */}

@@ -37,6 +37,8 @@ export interface User {
   active: boolean;
   email?: string;
   phone?: string;
+  address?: string;
+  photoUrl?: string;
   inChargeClassId?: string;
   shortCode?: string;
   assignments?: TeacherAssignment[];

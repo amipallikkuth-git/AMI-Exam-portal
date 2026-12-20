@@ -84,14 +84,18 @@ html, body {
     box-shadow: 0 10px 25px -5px rgba(4, 120, 87, 0.06), 0 8px 10px -6px rgba(0, 0, 0, 0.03) !important;
   }
 
-  /* Automatically glassmorph main content cards while keeping tables, inputs and prints crisp */
-  main .bg-white.rounded-2xl,
-  main .bg-white.rounded-3xl,
-  main .bg-white.rounded-xl {
+  /* Automatically glassmorph main content cards while keeping tables, inputs, prints, and crisp dashboard cards solid */
+  main .bg-white.rounded-2xl:not(.dashboard-crisp),
+  main .bg-white.rounded-3xl:not(.dashboard-crisp),
+  main .bg-white.rounded-xl:not(.dashboard-crisp) {
     background-color: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 10px 25px -5px rgba(4, 120, 87, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+  }
+
+  .dashboard-crisp {
+    background-color: #FFFFFF;
   }
 }
 

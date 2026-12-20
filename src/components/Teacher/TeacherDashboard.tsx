@@ -129,7 +129,9 @@ import {
 } from 'lucide-react';
 import { PlaceholderView } from '../Common/PlaceholderView';
 import { PortalModuleEmptyView } from '../Common/PortalModuleEmptyView';
+import { ProfileEditView } from '../Common/ProfileEditView';
 import { TeacherTimetableView } from './TeacherTimetableView';
+import { StudyMaterialsView } from '../Parent/StudyMaterialsView';
 
 export type TeacherPortalTab =
   | 'home'
@@ -147,7 +149,9 @@ export type TeacherPortalTab =
   | 'digital_diary'
   | 'academic_calendar'
   | 'quiz'
-  | 'lms';
+  | 'study_materials'
+  | 'lms'
+  | 'edit_profile';
 
 export const ACADEMIC_YEAR_START_DATE = '2026-06-01';
 
@@ -217,11 +221,17 @@ export const TeacherDashboard: React.FC = () => {
   const { scrollProps: navScrollProps } = useHorizontalScroll();
 
   useEffect(() => {
-    syncActiveTab(activeTab);
-  }, [activeTab, syncActiveTab]);
-
-  useEffect(() => {
     return registerTabNavigator(tabKey => {
+      if (tabKey === 'result') {
+        setMyClassViewMode('marksheet');
+        setActiveTab('my_class');
+        return;
+      }
+      if (tabKey === 'my_class') {
+        setMyClassViewMode('students');
+        setActiveTab('my_class');
+        return;
+      }
       setActiveTab(tabKey as TeacherPortalTab);
     });
   }, [registerTabNavigator]);
@@ -366,6 +376,10 @@ export const TeacherDashboard: React.FC = () => {
 
   // View mode switcher in "My Class": 'students' (Students List) vs 'marksheet' (Score Sheet)
   const [myClassViewMode, setMyClassViewMode] = useState<'students' | 'marksheet'>('students');
+
+  useEffect(() => {
+    syncActiveTab(activeTab === 'my_class' && myClassViewMode === 'marksheet' ? 'result' : activeTab);
+  }, [activeTab, myClassViewMode, syncActiveTab]);
 
   // Standalone HIKMA Exam Tab State:
   const [hikmaViewMode, setHikmaViewMode] = useState<'mark_entry' | 'score_sheet'>('mark_entry');
@@ -3249,54 +3263,74 @@ export const TeacherDashboard: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-[#065f46] via-[#047857] to-[#059669] text-white rounded-2xl sm:rounded-3xl p-6 shadow-xl border-b-2 border-[#7CC21F] border-x border-t border-white/20 print:hidden no-print">
-        <div className="text-center font-serif text-[#c8f087] text-base mb-3" dir="rtl">
-          أهلاً وسهلاً
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl md:text-2xl font-bold font-serif">
-                {isMl && user?.nameMl ? user.nameMl : user?.name}
-              </h1>
-              {inChargeClass && (
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-amber-950 flex items-center gap-1">
-                  <Shield className="w-3.5 h-3.5" />
-                  {inChargeClass.name} In-Charge
+    <div className="space-y-5">
+      {/* Welcome / Hero Banner */}
+      {activeTab === 'home' ? (
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#065f46] via-[#047857] to-[#059669] text-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-md border-b-2 border-[#7CC21F] print:hidden no-print">
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="space-y-2 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-emerald-100/90">
+                <span className="font-semibold tracking-wide text-[#d9f4a6]">Faculty Portal</span>
+                <span aria-hidden="true" className="text-white/40">•</span>
+                <span className="tabular-nums font-medium">Academic Year 2026–2027</span>
+              </div>
+              <h1 className={`text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight ${language === 'ML' ? 'font-ml' : ''}`}>
+                <span className="font-medium text-emerald-100 mr-2">
+                  {language === 'ML' ? 'അസ്സലാമു അലൈക്കും,' : 'Assalamu Alaikum,'}
                 </span>
-              )}
+                <span>
+                  {language === 'ML' && teacher?.nameMl ? teacher.nameMl : (teacher?.name || '')}
+                </span>
+              </h1>
+              <p className={`text-xs sm:text-[13px] text-emerald-50/90 leading-relaxed max-w-xl ${lang?.toLowerCase() === 'ml' ? 'font-ml' : ''}`}>
+                {lang?.toLowerCase() === 'ml'
+                  ? 'പോർട്ടലിലേക്ക് സ്വാഗതം! സാങ്കേതികവിദ്യ നിങ്ങളുടെ ദൈനംദിന കാര്യങ്ങൾ എളുപ്പമാക്കട്ടെ. അതുവഴി ലാഭിക്കുന്ന സമയം, നിങ്ങളുടെ മഹത്തായ ഉത്തരവാദിത്വമായ വിദ്യാർത്ഥികളെ വാർത്തെടുക്കുന്നതിനായി പൂർണ്ണമായും വിനിയോഗിക്കാൻ നിങ്ങൾക്ക് കഴിയും.'
+                  : 'Welcome to your portal. Let technology handle routine tasks so you can dedicate your time to shaping young minds.'}
+              </p>
             </div>
-            <p className="text-xs text-emerald-100 mt-1">
-              {isMl ? `ടീച്ചർ പോർട്ടൽ • ${institutionSettings?.institutionNameMl || institutionSettings?.madrasaNameMl || institutionSettings?.institutionName || institutionSettings?.madrasaNameEn || 'മദ്റസ പോർട്ടൽ'}` : `Teacher Portal • ${institutionSettings?.institutionName || institutionSettings?.madrasaNameEn || 'Madrasa Portal'}`}
-            </p>
-            <p className="text-[11px] text-[#c8f087] font-medium">
-              Islamic Education &amp; Digital Learning
-            </p>
-          </div>
 
-          {/* Exam Selector */}
-          <div className="bg-white/10 backdrop-blur-xs p-3 rounded-xl border border-white/20">
-            <label className="block text-[11px] font-bold text-emerald-200 uppercase tracking-wider mb-1">
-              {t.examination}
-            </label>
-            <select
-              value={selectedExamId}
-              onChange={e => handleExamChange(e.target.value)}
-              className="bg-emerald-950 text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-emerald-700 focus:outline-none cursor-pointer"
-            >
-              {examinations
-                .filter(e => e.id !== 'exam_hikma_model_2026_27' && !e.nameEn?.toLowerCase().includes('hikma'))
-                .map(e => (
-                  <option key={e.id} value={e.id}>
-                    {isMl ? e.nameMl : e.nameEn}
-                  </option>
-                ))}
-            </select>
+            {inChargeClass && (
+              <div className="inline-flex items-center gap-2.5 bg-white/15 backdrop-blur-md border border-white/25 rounded-full px-4 py-2 text-white shadow-sm shrink-0">
+                <Shield className="w-4 h-4 text-[#d9f4a6] shrink-0" />
+                <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">
+                  {(inChargeClass.name || '').replace(/\s*\([^)]*\)/g, '').trim()}
+                </span>
+                <span aria-hidden="true" className="text-white/50">•</span>
+                <span className="text-xs sm:text-sm font-medium text-emerald-50 tabular-nums whitespace-nowrap">
+                  {inChargeStudents.length} Students Enrolled
+                </span>
+              </div>
+            )}
           </div>
         </div>
-      </div>
+      ) : (
+        <div className="bg-gradient-to-r from-[#065f46] via-[#047857] to-[#059669] text-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-md border-b-2 border-[#7CC21F] border-x border-t border-white/20 print:hidden no-print">
+          <div className="text-center font-serif text-[#c8f087] text-base mb-2" dir="rtl">
+            أهلاً وسهلاً
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl md:text-2xl font-bold font-serif">
+                  {isMl && user?.nameMl ? user.nameMl : user?.name}
+                </h1>
+                {inChargeClass && (
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/15 backdrop-blur-md border border-white/25 text-white flex items-center gap-1">
+                    <Shield className="w-3.5 h-3.5 text-[#d9f4a6]" />
+                    {inChargeClass.name} In-Charge
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-emerald-100 mt-1">
+                {isMl ? `ടീച്ചർ പോർട്ടൽ • ${institutionSettings?.institutionNameMl || institutionSettings?.madrasaNameMl || institutionSettings?.institutionName || institutionSettings?.madrasaNameEn || 'മദ്റസ പോർട്ടൽ'}` : `Teacher Portal • ${institutionSettings?.institutionName || institutionSettings?.madrasaNameEn || 'Madrasa Portal'}`}
+              </p>
+              <p className="text-[11px] text-[#c8f087] font-medium">
+                Islamic Education &amp; Digital Learning
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Primary Tabs in EXACT STRICT ORDER: 1. Home, 2. My Class, 3. Timetable, 4. Attendance, 5. Mark Entry, 6. Hikma Exam, 7. Quiz, 8. LMS, 9. Fee Record, 10. News, 11. Notification, 12. Contact, 13. About */}
       <div
@@ -3327,7 +3361,7 @@ export const TeacherDashboard: React.FC = () => {
               : 'text-white/90 hover:text-white hover:bg-white/15'
           }`}
         >
-          <Shield className="w-4 h-4 text-white shrink-0" />
+          <Users className="w-4 h-4 text-white shrink-0" />
           <span>My Class</span>
         </button>
 
@@ -3519,308 +3553,324 @@ export const TeacherDashboard: React.FC = () => {
          ========================================================================= */}
       {activeTab === 'home' && (
         <div className="space-y-6">
-          {/* Welcome Overview Card */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
-                    Faculty Portal
-                  </span>
-                  <span className="text-slate-400 text-xs">•</span>
-                  <span className="text-xs text-slate-500 font-mono">Academic Year 2026–2027</span>
-                </div>
-                <div className="flex flex-col mb-2">
-                  <span className="text-lg md:text-xl font-medium text-gray-600">
-                    {language === 'ML' ? 'അസ്സലാമു അലൈക്കും,' : 'Assalamu Alaikum,'}
-                  </span>
-                  <span className={`text-2xl md:text-3xl font-bold text-gray-900 ${language === 'ML' ? 'font-ml' : ''}`}>
-                    {language === 'ML' && teacher?.nameMl ? teacher.nameMl : (teacher?.name || '')}
-                  </span>
-                </div>
-                <p className={`text-xs text-slate-500 mt-1 leading-relaxed max-w-2xl ${lang?.toLowerCase() === 'ml' ? 'font-ml' : ''}`}>
-                  {lang?.toLowerCase() === 'ml'
-                    ? 'പോർട്ടലിലേക്ക് സ്വാഗതം! സാങ്കേതികവിദ്യ നിങ്ങളുടെ ദൈനംദിന കാര്യങ്ങൾ എളുപ്പമാക്കട്ടെ. അതുവഴി ലാഭിക്കുന്ന സമയം, നിങ്ങളുടെ മഹത്തായ ഉത്തരവാദിത്വമായ വിദ്യാർത്ഥികളെ വാർത്തെടുക്കുന്നതിനായി പൂർണ്ണമായും വിനിയോഗിക്കാൻ നിങ്ങൾക്ക് കഴിയും.'
-                    : 'Welcome to your portal. Let technology handle the routine tasks and save your valuable time, empowering you to dedicate yourself to your noble responsibility of shaping young minds.'}
-                </p>
-              </div>
-
-              {inChargeClass && (
-                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 sm:text-right shrink-0">
-                  <span className="text-[10px] uppercase font-bold text-emerald-700 block">Class In-Charge</span>
-                  <span className="text-sm font-bold text-emerald-950 mt-0.5 block">
-                    {(inChargeClass.name || '').replace(/\s*\([^)]*\)/g, '').trim()}
-                  </span>
-                  <span className="text-xs text-emerald-800 font-mono font-medium block">
-                    {inChargeStudents.length} Students Enrolled
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* 4 Key KPI Metrics Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {/* Card 1: My Class */}
-              <div className="bg-gradient-to-br from-emerald-50/70 to-teal-50/50 rounded-xl p-4 border border-emerald-100 flex flex-col justify-between">
+          {/* 4 Compact KPI Stat Cards (single 4-column row on desktop) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {/* Card 1: Class Roster */}
+            <button
+              type="button"
+              onClick={() => setActiveTab('my_class')}
+              className="group text-left bg-white dashboard-crisp rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#047857]/50 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between cursor-pointer"
+            >
+              <div className="flex items-start justify-between gap-3 w-full">
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-bold uppercase text-emerald-800">
-                      My Class Roster
-                    </span>
-                    <Shield className="w-4 h-4 text-emerald-700" />
-                  </div>
-                  <div className="text-2xl font-black font-mono text-emerald-950">
+                  <span className="text-[11px] font-semibold text-slate-500 block">
+                    Class Roster
+                  </span>
+                  <div className="text-2xl font-bold tabular-nums text-slate-900 mt-1">
                     {inChargeStudents.length}
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    {inChargeClass ? `${inChargeClass.name} Active Students` : 'No Class In-charge assigned'}
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {inChargeClass ? `${(inChargeClass.name || '').replace(/\s*\([^)]*\)/g, '').trim()} active students` : 'No class assigned'}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('my_class')}
-                  className="mt-4 flex items-center justify-between text-xs font-bold text-emerald-800 hover:text-emerald-950 pt-2 border-t border-emerald-200/60 cursor-pointer"
-                >
-                  <span>Open Student Grid</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#047857] flex items-center justify-center shrink-0">
+                  <Users className="w-5 h-5" />
+                </div>
               </div>
+              <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#047857] w-full">
+                <span>Open Student Grid</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </div>
+            </button>
 
-              {/* Card 2: Mark Entry */}
-              <div className="bg-gradient-to-br from-blue-50/70 to-cyan-50/50 rounded-xl p-4 border border-blue-100 flex flex-col justify-between">
+            {/* Card 2: Assigned Subjects */}
+            <button
+              type="button"
+              onClick={() => setActiveTab('mark_entry')}
+              className="group text-left bg-white dashboard-crisp rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#047857]/50 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between cursor-pointer"
+            >
+              <div className="flex items-start justify-between gap-3 w-full">
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-bold uppercase text-blue-800">
-                      Assigned Subjects
-                    </span>
-                    <BookOpen className="w-4 h-4 text-blue-700" />
-                  </div>
-                  <div className="text-2xl font-black font-mono text-blue-950">
+                  <span className="text-[11px] font-semibold text-slate-500 block">
+                    Assigned Subjects
+                  </span>
+                  <div className="text-2xl font-bold tabular-nums text-slate-900 mt-1">
                     {assignments.length}
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    {selectedExam?.nameEn || 'Active Exam'} marks entry
+                  <p className="text-xs text-slate-500 mt-0.5 truncate max-w-[165px]">
+                    {selectedExam?.nameEn || 'Active exam'} marks
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('mark_entry')}
-                  className="mt-4 flex items-center justify-between text-xs font-bold text-blue-800 hover:text-blue-950 pt-2 border-t border-blue-200/60 cursor-pointer"
-                >
-                  <span>Enter / Edit Marks</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                  <BookOpen className="w-5 h-5" />
+                </div>
               </div>
+              <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#047857] w-full">
+                <span>Enter / Edit Marks</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </div>
+            </button>
 
-              {/* Card 3: Attendance */}
-              <div className="bg-gradient-to-br from-purple-50/70 to-violet-50/50 rounded-xl p-4 border border-purple-100 flex flex-col justify-between">
+            {/* Card 3: Attendance */}
+            <button
+              type="button"
+              onClick={() => setActiveTab('attendance')}
+              className="group text-left bg-white dashboard-crisp rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#047857]/50 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between cursor-pointer"
+            >
+              <div className="flex items-start justify-between gap-3 w-full">
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-bold uppercase text-purple-800">
-                      Morning Attendance
-                    </span>
-                    <CalendarCheck className="w-4 h-4 text-purple-700" />
-                  </div>
-                  <div className="text-xl font-black font-mono text-purple-950">
+                  <span className="text-[11px] font-semibold text-slate-500 block">
+                    Attendance
+                  </span>
+                  <div className="text-2xl font-bold text-slate-900 mt-1">
                     Live Sync
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Daily &amp; Weekly marking modes
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Daily &amp; weekly modes
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('attendance')}
-                  className="mt-4 flex items-center justify-between text-xs font-bold text-purple-800 hover:text-purple-950 pt-2 border-t border-purple-200/60 cursor-pointer"
-                >
-                  <span>Mark Attendance</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                  <CalendarCheck className="w-5 h-5" />
+                </div>
               </div>
+              <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#047857] w-full">
+                <span>Mark Attendance</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </div>
+            </button>
 
-              {/* Card 4: Fees */}
-              <div className="bg-gradient-to-br from-amber-50/70 to-orange-50/50 rounded-xl p-4 border border-amber-100 flex flex-col justify-between">
+            {/* Card 4: Fees Ledger */}
+            <button
+              type="button"
+              onClick={() => setActiveTab('fees')}
+              className="group text-left bg-white dashboard-crisp rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#047857]/50 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between cursor-pointer"
+            >
+              <div className="flex items-start justify-between gap-3 w-full">
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-bold uppercase text-amber-800">
-                      Class Fees Ledger
-                    </span>
-                    <CreditCard className="w-4 h-4 text-amber-700" />
-                  </div>
-                  <div className="text-2xl font-black font-mono text-amber-950">
+                  <span className="text-[11px] font-semibold text-slate-500 block">
+                    Fees Ledger
+                  </span>
+                  <div className="text-2xl font-bold tabular-nums text-slate-900 mt-1">
                     {classFeePayments.length}
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    12-Month Installment progress
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    12-month installments
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('fees')}
-                  className="mt-4 flex items-center justify-between text-xs font-bold text-amber-800 hover:text-amber-950 pt-2 border-t border-amber-200/60 cursor-pointer"
-                >
-                  <span>Review Fee Ledger</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                  <CreditCard className="w-5 h-5" />
+                </div>
+              </div>
+              <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#047857] w-full">
+                <span>Review Fee Ledger</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </div>
+            </button>
+          </div>
+
+          {/* Section 1: Daily Actions (Balanced 3-column row) */}
+          <div className="space-y-3">
+            <h2 className="text-sm font-bold text-slate-800 tracking-tight px-0.5">
+              Daily Actions
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              <div
+                onClick={() => setActiveTab('attendance')}
+                className="group h-full bg-white dashboard-crisp p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#047857]/50 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex items-start gap-3.5"
+              >
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                  <CalendarCheck className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-slate-900 text-sm group-hover:text-[#047857] transition-colors">
+                    Attendance System
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Mark daily attendance or use the weekly grid with real-time Parent sync.
+                  </p>
+                </div>
+              </div>
+
+              <div
+                onClick={() => setActiveTab('my_class')}
+                className="group h-full bg-white dashboard-crisp p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#047857]/50 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex items-start gap-3.5"
+              >
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 text-[#047857] flex items-center justify-center shrink-0">
+                  <Users className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-slate-900 text-sm group-hover:text-[#047857] transition-colors">
+                    My Class Student Grid
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    View, edit, or delete enrolled students with instant cloud persistence.
+                  </p>
+                </div>
+              </div>
+
+              <div
+                onClick={() => setActiveTab('digital_diary')}
+                className="group h-full bg-white dashboard-crisp p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#047857]/50 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex items-start gap-3.5"
+              >
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                  <BookText className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-slate-900 text-sm group-hover:text-[#047857] transition-colors">
+                    Digital Diary
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Daily homework, classroom notes, and diary updates.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Quick Action Navigation Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            <div
-              onClick={() => setActiveTab('my_class')}
-              className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
-            >
-              <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-                <Users className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-bold text-slate-900 text-sm">My Class Student Grid</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  View, edit, or delete enrolled students with instant cloud persistence.
-                </p>
-              </div>
-            </div>
-
-            <div
-              onClick={() => setActiveTab('mark_entry')}
-              className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
-            >
-              <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center shrink-0">
-                <BookOpen className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-bold text-slate-900 text-sm">Mark Entry Console</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Enter examination marks for My Class &amp; Other Classes with absent marking.
-                </p>
-              </div>
-            </div>
-
-            <div
-              onClick={() => setActiveTab('hikma_exam')}
-              className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
-            >
-              <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
-                <Award className="w-5 h-5 text-amber-700" />
-              </div>
-              <div>
-                <h3 className="font-bold text-slate-900 text-sm">HIKMA Model Exam</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  School Class 1 to 9 mark entry with negative marking &amp; unified score sheet.
-                </p>
-              </div>
-            </div>
-
-            <div
-              onClick={() => setActiveTab('attendance')}
-              className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
-            >
-              <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center shrink-0">
-                <CalendarCheck className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-bold text-slate-900 text-sm">Attendance System</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Mark daily attendance or use the weekly grid with real-time Parent sync.
-                </p>
-              </div>
-            </div>
-
-            <div
-              onClick={() => setActiveTab('fees')}
-              className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
-            >
-              <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
-                <CreditCard className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-bold text-slate-900 text-sm">Fees Progress Tracker</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Monitor the 12 monthly installments (June 2026 – May 2027) for your students.
-                </p>
-              </div>
-            </div>
-
-            {inChargeClass && (
+          {/* Section 2: Academics (Balanced 3-column row) */}
+          <div className="space-y-3">
+            <h2 className="text-sm font-bold text-slate-800 tracking-tight px-0.5">
+              Academics
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               <div
-                onClick={() => {
-                  setActiveTab('fees');
-                  setFeeSubTab('special_fees');
-                }}
-                className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-purple-300 hover:shadow-xs transition cursor-pointer flex items-start gap-4"
+                onClick={() => setActiveTab('mark_entry')}
+                className="group h-full bg-white dashboard-crisp p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#047857]/50 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex items-start gap-3.5"
               >
-                <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center shrink-0">
-                  <Tag className="w-5 h-5" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                  <BookOpen className="w-5 h-5" />
                 </div>
-                <div>
-                  <h3 className="font-bold text-slate-900 text-sm">Special Fees ({inChargeClass.name})</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Collect Exam Fees, Council Funds &amp; Donations with printable receipts.
+                <div className="min-w-0">
+                  <h3 className="font-bold text-slate-900 text-sm group-hover:text-[#047857] transition-colors">
+                    Mark Entry Console
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Enter examination marks for My Class &amp; Other Classes with absent marking.
                   </p>
                 </div>
               </div>
-            )}
 
-            <div
-              onClick={() => setActiveTab('digital_diary')}
-              className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
-            >
-              <div className="w-10 h-10 rounded-xl bg-[#047857]/10 text-[#047857] border border-[#7CC21F]/30 flex items-center justify-center shrink-0">
-                <BookText className="w-5 h-5" />
+              <div
+                onClick={() => setActiveTab('hikma_exam')}
+                className="group h-full bg-white dashboard-crisp p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#047857]/50 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex items-start gap-3.5"
+              >
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                  <Award className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-slate-900 text-sm group-hover:text-[#047857] transition-colors">
+                    HIKMA Model Exam
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    School Class 1 to 9 mark entry with negative marking &amp; unified score sheet.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-bold text-slate-900 text-sm">Digital Diary</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Daily homework, classroom notes, and diary updates.
-                </p>
+
+              <div
+                onClick={() => setActiveTab('academic_calendar')}
+                className="group h-full bg-white dashboard-crisp p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#047857]/50 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex items-start gap-3.5"
+              >
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                  <CalendarDays className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-slate-900 text-sm group-hover:text-[#047857] transition-colors">
+                    Academic Calendar
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Institution schedules, examination dates, and annual events.
+                  </p>
+                </div>
               </div>
             </div>
+          </div>
 
-            <div
-              onClick={() => setActiveTab('academic_calendar')}
-              className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
-            >
-              <div className="w-10 h-10 rounded-xl bg-[#047857]/10 text-[#047857] border border-[#7CC21F]/30 flex items-center justify-center shrink-0">
-                <CalendarDays className="w-5 h-5" />
+          {/* Section 3: Administration (Balanced 3-column or 2-column row — zero orphans) */}
+          <div className="space-y-3">
+            <h2 className="text-sm font-bold text-slate-800 tracking-tight px-0.5">
+              Administration
+            </h2>
+            <div className={`grid grid-cols-1 sm:grid-cols-2 ${inChargeClass ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-4`}>
+              <div
+                onClick={() => setActiveTab('fees')}
+                className="group h-full bg-white dashboard-crisp p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#047857]/50 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex items-start gap-3.5"
+              >
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                  <CreditCard className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-slate-900 text-sm group-hover:text-[#047857] transition-colors">
+                    Fees Progress Tracker
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Monitor the 12 monthly installments (June 2026 – May 2027) for your students.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-bold text-slate-900 text-sm">Academic Calendar</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Institution schedules, examination dates, and annual events.
-                </p>
+
+              {inChargeClass && (
+                <div
+                  onClick={() => {
+                    setActiveTab('fees');
+                    setFeeSubTab('special_fees');
+                  }}
+                  className="group h-full bg-white dashboard-crisp p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#047857]/50 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex items-start gap-3.5"
+                >
+                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <Tag className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-slate-900 text-sm group-hover:text-[#047857] transition-colors">
+                      Special Fees ({inChargeClass.name})
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                      Collect Exam Fees, Council Funds &amp; Donations with printable receipts.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div
+                onClick={() => setActiveTab('news')}
+                className="group h-full bg-white dashboard-crisp p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#047857]/50 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex items-start gap-3.5"
+              >
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                  <Newspaper className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-slate-900 text-sm group-hover:text-[#047857] transition-colors">
+                    Post Announcements
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Publish notices and circulars directly to parents and the school community.
+                  </p>
+                </div>
               </div>
             </div>
+          </div>
 
-            <div
-              onClick={() => setActiveTab('news')}
-              className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
-            >
-              <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center shrink-0">
-                <Newspaper className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-bold text-slate-900 text-sm">Post Announcements</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Publish notices and circulars directly to parents and the school community.
-                </p>
-              </div>
-            </div>
-
-            <div
-              onClick={() => setActiveTab('contact')}
-              className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#7CC21F] hover:shadow-xs transition cursor-pointer flex items-start gap-4"
-            >
-              <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center shrink-0">
+          {/* Slim Full-Width Horizontal Support Banner (eliminates orphaned 10th card) */}
+          <div
+            onClick={() => setActiveTab('contact')}
+            className="group bg-white dashboard-crisp px-5 py-4 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#047857]/50 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="w-11 h-11 rounded-xl bg-emerald-50 text-[#047857] flex items-center justify-center shrink-0">
                 <PhoneCall className="w-5 h-5" />
               </div>
-              <div>
-                <h3 className="font-bold text-slate-900 text-sm">Madrasa Contact &amp; Office</h3>
+              <div className="min-w-0">
+                <h3 className="font-bold text-slate-900 text-sm group-hover:text-[#047857] transition-colors">
+                  Madrasa Contact &amp; Office
+                </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Access institutional telephone numbers, office hours, and Principal helpdesk.
                 </p>
               </div>
+            </div>
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] bg-emerald-50/80 px-3.5 py-2 rounded-xl shrink-0 self-start sm:self-center whitespace-nowrap">
+              <span>Open Helpdesk</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
             </div>
           </div>
         </div>
@@ -4158,6 +4208,25 @@ export const TeacherDashboard: React.FC = () => {
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-xs mt-2 sm:mt-0">
+                      <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1">
+                        <label htmlFor="score-sheet-exam-select" className="text-[10px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+                          {t.examination}
+                        </label>
+                        <select
+                          id="score-sheet-exam-select"
+                          value={selectedExamId}
+                          onChange={e => handleExamChange(e.target.value)}
+                          className="bg-white text-slate-800 text-xs font-semibold px-2 py-1 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#7CC21F] focus:border-[#047857] cursor-pointer"
+                        >
+                          {examinations
+                            .filter(e => e.id !== 'exam_hikma_model_2026_27' && !e.nameEn?.toLowerCase().includes('hikma'))
+                            .map(e => (
+                              <option key={e.id} value={e.id}>
+                                {isMl ? e.nameMl : e.nameEn}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
                       <button
                         type="button"
                         onClick={handleSaveScoreSheetPdf}
@@ -4615,13 +4684,13 @@ export const TeacherDashboard: React.FC = () => {
          ========================================================================= */}
       {activeTab === 'mark_entry' && (
         <div className="space-y-4">
-          {/* Header & Sub-tab Segments: "My Class" vs "Teaching Subjects" */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
+          {/* Header & Sub-tab Segments: "My Class" vs "Teaching Subjects" + Examination Selector */}
+          <div className="bg-white dashboard-crisp rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="min-w-0">
               <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-emerald-800" />
+                <BookOpen className="w-5 h-5 text-[#047857] shrink-0" />
                 <span>Mark Entry</span>
-                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 tabular-nums">
                   {assignments.length} Total
                 </span>
               </h2>
@@ -4630,51 +4699,77 @@ export const TeacherDashboard: React.FC = () => {
               </p>
             </div>
 
-            {/* Segment Toggle: My Class vs Teaching Subjects */}
-            <div className="flex items-center gap-1.5 p-1 bg-slate-100/90 border border-slate-200/80 rounded-xl self-start sm:self-auto shadow-2xs">
-              <button
-                type="button"
-                onClick={() => setMarkEntrySegment('my_class')}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  markEntrySegment === 'my_class'
-                    ? 'bg-emerald-800 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-                }`}
-              >
-                <Shield className="w-3.5 h-3.5" />
-                <span>My Class</span>
-                <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${
-                    markEntrySegment === 'my_class'
-                      ? 'bg-emerald-950/60 text-emerald-200'
-                      : 'bg-slate-200 text-slate-700'
-                  }`}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
+              {/* Examination Selector Dropdown (relocated from top welcome banner) */}
+              <div className="flex items-center gap-2 bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3 py-1.5">
+                <label
+                  htmlFor="mark-entry-exam-select"
+                  className="text-[10px] font-bold uppercase tracking-wider text-[#047857] whitespace-nowrap shrink-0"
                 >
-                  {inChargeClass ? inChargeSubjects.length : 0}
-                </span>
-              </button>
+                  {t.examination}
+                </label>
+                <select
+                  id="mark-entry-exam-select"
+                  value={selectedExamId}
+                  onChange={e => handleExamChange(e.target.value)}
+                  className="bg-white text-slate-900 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-[#7CC21F] focus:border-[#047857] cursor-pointer min-w-[180px]"
+                >
+                  {examinations
+                    .filter(e => e.id !== 'exam_hikma_model_2026_27' && !e.nameEn?.toLowerCase().includes('hikma'))
+                    .map(e => (
+                      <option key={e.id} value={e.id}>
+                        {isMl ? e.nameMl : e.nameEn}
+                      </option>
+                    ))}
+                </select>
+              </div>
 
-              <button
-                type="button"
-                onClick={() => setMarkEntrySegment('teaching_subjects')}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  markEntrySegment === 'teaching_subjects'
-                    ? 'bg-emerald-800 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-                }`}
-              >
-                <Layers className="w-3.5 h-3.5" />
-                <span>Teaching Subjects</span>
-                <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${
-                    markEntrySegment === 'teaching_subjects'
-                      ? 'bg-emerald-950/60 text-emerald-200'
-                      : 'bg-slate-200 text-slate-700'
+              {/* Segment Toggle: My Class vs Teaching Subjects */}
+              <div className="flex items-center gap-1.5 p-1 bg-slate-100/90 border border-slate-200/80 rounded-xl self-start sm:self-auto shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => setMarkEntrySegment('my_class')}
+                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    markEntrySegment === 'my_class'
+                      ? 'bg-[#047857] text-white shadow-xs ring-1 ring-[#7CC21F]/60'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
                   }`}
                 >
-                  {teachingSubjects.length}
-                </span>
-              </button>
+                  <Shield className="w-3.5 h-3.5 shrink-0" />
+                  <span>My Class</span>
+                  <span
+                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono tabular-nums font-bold ${
+                      markEntrySegment === 'my_class'
+                        ? 'bg-emerald-950/60 text-[#d9f4a6]'
+                        : 'bg-slate-200 text-slate-700'
+                    }`}
+                  >
+                    {inChargeClass ? inChargeSubjects.length : 0}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setMarkEntrySegment('teaching_subjects')}
+                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    markEntrySegment === 'teaching_subjects'
+                      ? 'bg-[#047857] text-white shadow-xs ring-1 ring-[#7CC21F]/60'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  }`}
+                >
+                  <Layers className="w-3.5 h-3.5 shrink-0" />
+                  <span>Teaching Subjects</span>
+                  <span
+                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono tabular-nums font-bold ${
+                      markEntrySegment === 'teaching_subjects'
+                        ? 'bg-emerald-950/60 text-[#d9f4a6]'
+                        : 'bg-slate-200 text-slate-700'
+                    }`}
+                  >
+                    {teachingSubjects.length}
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -8176,8 +8271,14 @@ export const TeacherDashboard: React.FC = () => {
       {activeTab === 'quiz' && (
         <PlaceholderView type="quiz" onBack={() => setActiveTab('home')} />
       )}
+      {activeTab === 'study_materials' && (
+        <StudyMaterialsView onBackToHome={() => setActiveTab('home')} />
+      )}
       {activeTab === 'lms' && (
         <PlaceholderView type="lms" onBack={() => setActiveTab('home')} />
+      )}
+      {activeTab === 'edit_profile' && (
+        <ProfileEditView onBack={() => setActiveTab('home')} />
       )}
 
       {/* =========================================================================
