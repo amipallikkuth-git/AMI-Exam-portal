@@ -997,21 +997,18 @@ export const ParentDashboard: React.FC = () => {
 
   return (
     <div className="w-full flex-1 flex flex-col min-h-0">
-      {/* Welcome Banner: Spacious */}
-      <div className="bg-gradient-to-r from-[#065f46] via-[#047857] to-[#059669] text-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-xl border-b-2 border-[#7CC21F] border-x border-t border-white/20 print:hidden shrink-0 mb-3 sm:mb-4">
-        <div className="flex flex-col gap-2">
-          <div className="w-full text-center font-serif font-semibold text-[#c8f087] text-sm sm:text-base tracking-wide" dir="rtl">
-            السلام عليكم و رحمة الله
-          </div>
-          <div className="min-w-0 w-full">
-            <h1 className="text-lg sm:text-2xl font-bold font-serif leading-tight whitespace-normal break-words">
-              {isMl && user?.nameMl ? user.nameMl : user?.name}
-            </h1>
-            <p className="text-xs sm:text-sm text-emerald-100 mt-1 whitespace-normal break-words leading-snug">
-              <span className="block whitespace-normal">{t.parentRole}</span>
-              <span className="block whitespace-normal">{currentMadrasaName}</span>
-            </p>
-          </div>
+      {/* Welcome Banner: Unified Hero Card */}
+      <div className="bg-gradient-to-r from-[#065f46] via-[#047857] to-[#059669] text-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-md border-b-2 border-[#7CC21F] border-x border-t border-white/20 print:hidden no-print shrink-0 mb-3 sm:mb-4">
+        <div className="text-center font-serif font-semibold text-[#c8f087] text-sm sm:text-base tracking-wide mb-1.5" dir="rtl">
+          أهلاً وسهلاً
+        </div>
+        <div className="min-w-0">
+          <h1 className={`text-xl sm:text-2xl font-bold tracking-tight text-white leading-tight whitespace-normal break-words ${isMl ? 'font-ml' : ''}`}>
+            {isMl && user?.nameMl ? user.nameMl : user?.name}
+          </h1>
+          <p className="text-xs sm:text-sm text-emerald-100 font-medium mt-1 leading-snug">
+            {isMl ? 'രക്ഷിതാവ് പോർട്ടൽ' : 'Parent Portal'}
+          </p>
         </div>
       </div>
 
@@ -1434,8 +1431,6 @@ export const ParentDashboard: React.FC = () => {
                       <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
                         {isMl ? 'രക്ഷിതാവ് പോർട്ടൽ' : 'Parent Overview Portal'}
                       </span>
-                      <span className="text-slate-400 text-xs">•</span>
-                      <span className="text-xs text-slate-500 font-mono">Academic Year 2026–2027</span>
                     </div>
                     <h2 className="text-lg sm:text-xl font-bold text-slate-900 font-serif mt-1">
                       {isMl
@@ -2505,9 +2500,6 @@ export const ParentDashboard: React.FC = () => {
                               Months
                             </span>
                           </div>
-                          <span className="text-[10px] sm:text-[11px] text-slate-400 mt-1 block">
-                            2026–2027
-                          </span>
                         </div>
 
                         <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-2xs min-w-0">
@@ -2563,7 +2555,7 @@ export const ParentDashboard: React.FC = () => {
 
                         <div className="text-xs text-slate-500">
                           {activeFeeTab === 'tuition'
-                            ? (isMl ? 'ട്യൂഷൻ ഫീസ്: ₹300 / മാസം (ജൂൺ 2026 – മെയ് 2027)' : 'Tuition fee: ₹300 / month (June 2026 – May 2027)')
+                            ? (isMl ? 'ട്യൂഷൻ ഫീസ്: ₹300 / മാസം' : 'Tuition fee: ₹300 / month')
                             : (isMl
                                 ? `${(classesMap[selectedChild?.classId || ''] || selectedChild?.class || '').replace(/^Class\s*/i, 'Class ')} സ്പെഷ്യൽ ഫീസുകൾ`
                                 : `${(classesMap[selectedChild?.classId || ''] || selectedChild?.class || '').replace(/^Class\s*/i, 'Class ')} Special & Exam Funds`)}
@@ -3518,7 +3510,7 @@ export const ParentDashboard: React.FC = () => {
                     {settings?.institutionSubtitle || settings?.locationEn || 'Islamic Education & Digital Learning'}
                   </div>
                   <p className="text-[10px] text-slate-500 mt-0.5">
-                    Reg. No: {settings?.registrationNumber || settings?.registrationNo || 'KEC-8492'} • Official Fee Receipt (2026–2027)
+                    Reg. No: {settings?.registrationNumber || settings?.registrationNo || 'KEC-8492'} • Official Fee Receipt
                   </p>
                 </div>
 

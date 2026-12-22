@@ -1089,7 +1089,7 @@ export const BulkReportsPrint: React.FC = () => {
                   {(settings?.registrationNumber || reportsData?.settings?.registrationNumber || settings?.registrationNo || reportsData?.settings?.registrationNo)
                     ? `Reg. No: ${settings?.registrationNumber || reportsData?.settings?.registrationNumber || settings?.registrationNo || reportsData?.settings?.registrationNo} • `
                     : ''}
-                  Consolidated Examination Score Sheet (2026–2027)
+                  Consolidated Examination Score Sheet
                 </p>
 
                 {/* Dynamic Metadata Row: Exam Name, Class Name, Class Teacher, Academic Year */}
@@ -1105,10 +1105,6 @@ export const BulkReportsPrint: React.FC = () => {
                   <div>
                     <span className="uppercase text-[8pt] font-normal">Class Teacher:</span>{' '}
                     <span className="font-bold">{classTeacherName || 'Class Teacher'}</span>
-                  </div>
-                  <div>
-                    <span className="uppercase text-[8pt] font-normal">Academic Year:</span>{' '}
-                    <span className="font-mono font-bold">2026–2027</span>
                   </div>
                 </div>
               </div>

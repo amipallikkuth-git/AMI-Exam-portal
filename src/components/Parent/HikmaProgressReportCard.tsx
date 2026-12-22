@@ -214,9 +214,6 @@ export const HikmaProgressReportCard: React.FC<Props> = ({ student, onClose, onB
           <div className="text-xs font-bold text-slate-800 mt-0.5">
             +1.00 Correct • -0.25 Wrong
           </div>
-          <div className="text-[11px] text-emerald-700 font-medium">
-            Academic Year 2026–2027
-          </div>
         </div>
       </div>
 

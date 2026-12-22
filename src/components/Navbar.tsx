@@ -84,9 +84,6 @@ export const Navbar: React.FC = () => {
                 <span className={`font-bold text-slate-900 text-xs sm:text-base leading-tight tracking-tight truncate block ${lang === 'ml' ? 'font-ml' : 'font-title'}`}>
                   {displayName}
                 </span>
-                <span className="hidden sm:inline-block text-[10px] bg-emerald-100 text-emerald-900 font-semibold px-1.5 py-0.5 rounded shrink-0">
-                  2026–2027
-                </span>
               </div>
               <div className="text-[10px] sm:text-xs text-slate-600 font-medium leading-tight mt-0.5 truncate sm:overflow-visible">
                 {subtitle}

@@ -1728,7 +1728,7 @@ export const FeeManagement: React.FC = () => {
                     {settings?.institutionSubtitle || settings?.locationEn || 'Islamic Education & Digital Learning'}
                   </div>
                   <p className="text-[10px] text-slate-500 mt-0.5">
-                    Reg. No: {settings?.registrationNumber || settings?.registrationNo || 'KEC-8492'} • Official Fee Receipt (2026–2027)
+                    Reg. No: {settings?.registrationNumber || settings?.registrationNo || 'KEC-8492'} • Official Fee Receipt
                   </p>
                 </div>
 

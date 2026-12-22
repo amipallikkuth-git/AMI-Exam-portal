@@ -1252,7 +1252,6 @@ ADM-2026-004, Ayisha Maryam, Class 3, Girl, Hamza Haji, 9745112233`;
             </div>
           </div>
           <div className="text-right text-[10px] text-slate-600 font-mono">
-            <div>Academic Year: 2026–2027</div>
             <div>Printed: {new Date().toLocaleDateString('en-GB')}</div>
           </div>
         </div>

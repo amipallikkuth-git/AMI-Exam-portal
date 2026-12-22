@@ -31,6 +31,62 @@ interface AuthContextType {
   fetchWithAuth: (url: string, options?: RequestInit) => Promise<Response>;
 }
 
+const OFFLINE_ERROR_EN = 'No internet connection. Please check your mobile data or Wi-Fi and try again.';
+const OFFLINE_ERROR_ML = 'ഇന്റർനെറ്റ് കണക്ഷൻ ഇല്ല. ദയവായി മൊബൈൽ ഡാറ്റയോ വൈഫൈയോ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.';
+const NETWORK_ERROR_MSG = 'Network error. Unable to reach the server. Please check your internet connection.';
+
+const NETWORK_ERROR_CODES = new Set([
+  'auth/network-request-failed',
+  'unavailable',
+  'failed-precondition',
+  'deadline-exceeded',
+  'cancelled',
+  'aborted',
+]);
+
+const isNetworkError = (err: unknown): boolean => {
+  if (!err || typeof err !== 'object') {
+    const str = String(err || '').toLowerCase();
+    return (
+      str.includes('network') ||
+      str.includes('offline') ||
+      str.includes('failed to fetch') ||
+      str.includes('timeout') ||
+      str.includes('timed out')
+    );
+  }
+
+  const errorObj = err as { code?: unknown; name?: unknown; message?: unknown };
+  const code = typeof errorObj.code === 'string' ? errorObj.code.toLowerCase() : '';
+  const name = typeof errorObj.name === 'string' ? errorObj.name : '';
+  const message = typeof errorObj.message === 'string' ? errorObj.message.toLowerCase() : '';
+
+  if (code && (NETWORK_ERROR_CODES.has(code) || code.includes('network') || code.includes('offline'))) {
+    return true;
+  }
+
+  if (name === 'TypeError' && (message.includes('fetch') || message.includes('network'))) {
+    return true;
+  }
+
+  return (
+    message.includes('network') ||
+    message.includes('offline') ||
+    message.includes('failed to fetch') ||
+    message.includes('fetch failed') ||
+    message.includes('network-request-failed') ||
+    message.includes('unavailable') ||
+    message.includes('failed-precondition') ||
+    message.includes('timeout') ||
+    message.includes('timed out') ||
+    message.includes('client is offline') ||
+    message.includes('could not reach cloud firestore') ||
+    message.includes('internet') ||
+    message.includes('econnrefused') ||
+    message.includes('enotfound')
+  );
+};
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -347,6 +403,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = async (username: string, pass: string) => {
     setAuthError(null);
+    const offlineMessage = lang === 'ml' ? OFFLINE_ERROR_ML : OFFLINE_ERROR_EN;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      return { success: false, error: offlineMessage };
+    }
+
     const trimmedUsername = username.trim();
     const trimmedLower = trimmedUsername.toLowerCase();
     const trimmedPass = pass.trim();
@@ -379,6 +440,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Strictly authenticate teachers against the live Firestore database (no local mock fallback)
       let remoteTeachers: User[] = [];
       let firestoreTeachersReachable = false;
+      let teacherNetworkError = false;
       try {
         const timeoutPromise = new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error('Database connection timed out')), 10000)
@@ -397,6 +459,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } catch (syncErr) {
         if (isQuotaError(syncErr)) {
           markFirestoreQuotaExhausted();
+        } else if ((typeof navigator !== 'undefined' && !navigator.onLine) || isNetworkError(syncErr)) {
+          teacherNetworkError = true;
         }
         console.error('Live Firestore teacher authentication failed:', syncErr);
       }
@@ -477,6 +541,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       // Check live parents (and sub-admins) if user is not a teacher in live Firestore
+      let parentNetworkError = false;
       if (!isFirestoreQuotaExhausted()) {
         try {
           const parentsSnap = await Promise.race([
@@ -493,16 +558,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const nonParents = dbRef.users.filter(u => u.role !== 'parent');
             dbRef.users = [...nonParents, ...remoteParents];
           }
-        } catch {}
+        } catch (parentErr) {
+          if (isQuotaError(parentErr)) {
+            markFirestoreQuotaExhausted();
+          } else if ((typeof navigator !== 'undefined' && !navigator.onLine) || isNetworkError(parentErr)) {
+            parentNetworkError = true;
+          }
+          console.error('Live Firestore parent authentication lookup failed:', parentErr);
+        }
       }
 
       // Check local non-teacher accounts (parents / sub-admins)
       const res = clientStorageApi.login(trimmedUsername, trimmedPass);
       if (!res.success || !res.user || !res.token) {
-        if (!firestoreTeachersReachable) {
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+          return { success: false, error: offlineMessage };
+        }
+        if (teacherNetworkError || parentNetworkError || !firestoreTeachersReachable) {
           return {
             success: false,
-            error: 'Unable to reach the live database to verify credentials. Please check your connection and try again.',
+            error: NETWORK_ERROR_MSG,
           };
         }
         return { success: false, error: res.error || 'Authentication failed. Please check your credentials.' };
@@ -567,7 +642,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return { success: true };
     } catch (err: any) {
-      return { success: false, error: err.message || 'Login error' };
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        return { success: false, error: offlineMessage };
+      }
+      if (isNetworkError(err)) {
+        return { success: false, error: NETWORK_ERROR_MSG };
+      }
+      return { success: false, error: err?.message || 'Login error' };
     }
   };
 

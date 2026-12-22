@@ -422,7 +422,7 @@ export const ProgressReportCard: React.FC<Props> = ({
               )}
 
               <div className="mt-2 inline-block bg-emerald-900 text-white px-3 sm:px-5 py-1 rounded-md font-bold text-[10px] sm:text-xs tracking-wider uppercase shadow-xs">
-                STUDENT PROGRESS REPORT • {report?.academicYear || '2026–2027'}
+                STUDENT PROGRESS REPORT{report?.academicYear ? ` • ${report.academicYear}` : ''}
               </div>
               <div className="text-xs sm:text-sm font-bold text-emerald-950 mt-1">
                 {isMl ? report?.examination?.nameMl : report?.examination?.nameEn}

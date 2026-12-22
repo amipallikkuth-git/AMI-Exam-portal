@@ -425,8 +425,8 @@ export const TeacherDashboard: React.FC = () => {
       id: 'n-1',
       titleEn: 'Exam Register Number Assigned',
       titleMl: 'പരീക്ഷാ രജിസ്റ്റർ നമ്പർ നൽകി',
-      descEn: 'Official Examination Register Number has been allocated for Half-Yearly Examination 2026–2027.',
-      descMl: '2026-2027 അർദ്ധവാർഷിക പരീക്ഷയ്ക്കുള്ള പരീക്ഷാ രജിസ്റ്റർ നമ്പർ നൽകിയിട്ടുണ്ട്.',
+      descEn: 'Official Examination Register Number has been allocated for Half-Yearly Examination.',
+      descMl: 'അർദ്ധവാർഷിക പരീക്ഷയ്ക്കുള്ള പരീക്ഷാ രജിസ്റ്റർ നമ്പർ നൽകിയിട്ടുണ്ട്.',
       time: '2 hours ago',
       type: 'exam',
       read: false,
@@ -3265,72 +3265,24 @@ export const TeacherDashboard: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Welcome / Hero Banner */}
-      {activeTab === 'home' ? (
-        <div className="relative overflow-hidden bg-gradient-to-br from-[#065f46] via-[#047857] to-[#059669] text-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-md border-b-2 border-[#7CC21F] print:hidden no-print">
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-            <div className="space-y-2 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-emerald-100/90">
-                <span className="font-semibold tracking-wide text-[#d9f4a6]">Faculty Portal</span>
-                <span aria-hidden="true" className="text-white/40">•</span>
-                <span className="tabular-nums font-medium">Academic Year 2026–2027</span>
-              </div>
-              <h1 className={`text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight ${language === 'ML' ? 'font-ml' : ''}`}>
-                <span className="font-medium text-emerald-100 mr-2">
-                  {language === 'ML' ? 'അസ്സലാമു അലൈക്കും,' : 'Assalamu Alaikum,'}
-                </span>
-                <span>
-                  {language === 'ML' && teacher?.nameMl ? teacher.nameMl : (teacher?.name || '')}
-                </span>
-              </h1>
-              <p className={`text-xs sm:text-[13px] text-emerald-50/90 leading-relaxed max-w-xl ${lang?.toLowerCase() === 'ml' ? 'font-ml' : ''}`}>
-                {lang?.toLowerCase() === 'ml'
-                  ? 'പോർട്ടലിലേക്ക് സ്വാഗതം! സാങ്കേതികവിദ്യ നിങ്ങളുടെ ദൈനംദിന കാര്യങ്ങൾ എളുപ്പമാക്കട്ടെ. അതുവഴി ലാഭിക്കുന്ന സമയം, നിങ്ങളുടെ മഹത്തായ ഉത്തരവാദിത്വമായ വിദ്യാർത്ഥികളെ വാർത്തെടുക്കുന്നതിനായി പൂർണ്ണമായും വിനിയോഗിക്കാൻ നിങ്ങൾക്ക് കഴിയും.'
-                  : 'Welcome to your portal. Let technology handle routine tasks so you can dedicate your time to shaping young minds.'}
-              </p>
-            </div>
-
-            {inChargeClass && (
-              <div className="inline-flex items-center gap-2.5 bg-white/15 backdrop-blur-md border border-white/25 rounded-full px-4 py-2 text-white shadow-sm shrink-0">
-                <Shield className="w-4 h-4 text-[#d9f4a6] shrink-0" />
-                <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">
-                  {(inChargeClass.name || '').replace(/\s*\([^)]*\)/g, '').trim()}
-                </span>
-                <span aria-hidden="true" className="text-white/50">•</span>
-                <span className="text-xs sm:text-sm font-medium text-emerald-50 tabular-nums whitespace-nowrap">
-                  {inChargeStudents.length} Students Enrolled
-                </span>
-              </div>
-            )}
-          </div>
+      <div className="bg-gradient-to-r from-[#065f46] via-[#047857] to-[#059669] text-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-md border-b-2 border-[#7CC21F] border-x border-t border-white/20 print:hidden no-print">
+        <div className="text-center font-serif font-semibold text-[#c8f087] text-sm sm:text-base tracking-wide mb-1.5" dir="rtl">
+          أهلاً وسهلاً
         </div>
-      ) : (
-        <div className="bg-gradient-to-r from-[#065f46] via-[#047857] to-[#059669] text-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-md border-b-2 border-[#7CC21F] border-x border-t border-white/20 print:hidden no-print">
-          <div className="text-center font-serif text-[#c8f087] text-base mb-2" dir="rtl">
-            أهلاً وسهلاً
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl md:text-2xl font-bold font-serif">
-                  {isMl && user?.nameMl ? user.nameMl : user?.name}
-                </h1>
-                {inChargeClass && (
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/15 backdrop-blur-md border border-white/25 text-white flex items-center gap-1">
-                    <Shield className="w-3.5 h-3.5 text-[#d9f4a6]" />
-                    {inChargeClass.name} In-Charge
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-emerald-100 mt-1">
-                {isMl ? `ടീച്ചർ പോർട്ടൽ • ${institutionSettings?.institutionNameMl || institutionSettings?.madrasaNameMl || institutionSettings?.institutionName || institutionSettings?.madrasaNameEn || 'മദ്റസ പോർട്ടൽ'}` : `Teacher Portal • ${institutionSettings?.institutionName || institutionSettings?.madrasaNameEn || 'Madrasa Portal'}`}
-              </p>
-              <p className="text-[11px] text-[#c8f087] font-medium">
-                Islamic Education &amp; Digital Learning
-              </p>
-            </div>
-          </div>
+        <div className="min-w-0">
+          <h1 className={`text-xl sm:text-2xl font-bold tracking-tight text-white leading-tight whitespace-normal break-words ${isMl ? 'font-ml' : ''}`}>
+            {isMl && user?.nameMl ? user.nameMl : (user?.name || teacher?.name || '')}
+          </h1>
+          <p className="text-xs sm:text-sm text-emerald-100 font-medium mt-1 leading-snug">
+            {isMl ? 'ടീച്ചർ പോർട്ടൽ' : 'Teacher Portal'}
+          </p>
+          {inChargeClass && (
+            <p className="text-xs sm:text-sm text-[#d9f4a6] font-medium mt-0.5 leading-snug">
+              In-Charge - {(inChargeClass.name || '').replace(/\s*\([^)]*\)/g, '').trim()}
+            </p>
+          )}
         </div>
-      )}
+      </div>
 
       {/* Primary Tabs in EXACT STRICT ORDER: 1. Home, 2. My Class, 3. Timetable, 4. Attendance, 5. Mark Entry, 6. Hikma Exam, 7. Quiz, 8. LMS, 9. Fee Record, 10. News, 11. Notification, 12. Contact, 13. About */}
       <div
@@ -3804,7 +3756,7 @@ export const TeacherDashboard: React.FC = () => {
                     Fees Progress Tracker
                   </h3>
                   <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                    Monitor the 12 monthly installments (June 2026 – May 2027) for your students.
+                    Monitor the 12 monthly installments for your students.
                   </p>
                 </div>
               </div>
@@ -4275,7 +4227,7 @@ export const TeacherDashboard: React.FC = () => {
                           {(institutionSettings?.registrationNumber || institutionSettings?.registrationNo)
                             ? `Reg. No: ${institutionSettings?.registrationNumber || institutionSettings?.registrationNo} • `
                             : ''}
-                          Consolidated Examination Score Sheet (2026–2027)
+                          Consolidated Examination Score Sheet
                         </p>
 
                         {/* Dynamic Metadata Row: Exam Name, Class Name, Class Teacher, Academic Year */}
@@ -4291,10 +4243,6 @@ export const TeacherDashboard: React.FC = () => {
                           <div>
                             <span className="uppercase text-[8pt] font-normal">Class Teacher:</span>{' '}
                             <span className="font-bold">{user?.name || 'Class Teacher'}</span>
-                          </div>
-                          <div>
-                            <span className="uppercase text-[8pt] font-normal">Academic Year:</span>{' '}
-                            <span className="font-mono font-bold">2026–2027</span>
                           </div>
                         </div>
                       </div>
@@ -6149,8 +6097,8 @@ export const TeacherDashboard: React.FC = () => {
                     <table className="w-full min-w-max text-left text-xs border-collapse">
                       <thead className="sticky top-0 bg-slate-100 z-30">
                         <tr className="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
-                          <th className="py-3 px-3 text-center w-12 font-mono sticky left-0 bg-slate-100 z-40 shadow-[1px_0_0_0_#e5e7eb]">Roll</th>
-                          <th className="py-3 px-4 min-w-[180px] md:min-w-[220px] sticky left-12 bg-slate-100 z-40 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">Student Name</th>
+                          <th className="py-2 px-1 text-center w-8 min-w-[32px] max-w-[32px] text-[10px] sm:text-xs font-mono sticky left-0 bg-slate-100 z-40 shadow-[1px_0_0_0_#e5e7eb]">Roll</th>
+                          <th className="py-2 px-2 w-[104px] min-w-[96px] max-w-[105px] sm:w-[140px] sm:max-w-[160px] text-[11px] sm:text-xs sticky left-8 bg-slate-100 z-40 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">Student Name</th>
                           {weekDays.map(d => {
                             const lockStatus = attendanceLocks.getDateLockStatus(d.dateStr);
                             const isFuture = lockStatus.isFuture;
@@ -6174,7 +6122,7 @@ export const TeacherDashboard: React.FC = () => {
                             return (
                               <th
                                 key={d.dateStr}
-                                className={`py-3 px-2 text-center min-w-[80px] transition-colors ${
+                                className={`py-2 px-1 sm:px-2 text-center min-w-[54px] sm:min-w-[74px] transition-colors align-top ${
                                   isDayHoliday
                                     ? 'bg-amber-100/90 text-amber-950 border-b-2 border-amber-300'
                                     : isUnmarkedAltOff
@@ -6188,34 +6136,34 @@ export const TeacherDashboard: React.FC = () => {
                                     : 'bg-slate-100 text-slate-700'
                                 }`}
                               >
-                                <div className="flex items-center justify-center gap-1">
-                                  <span className="text-[11px] font-bold">{d.dayName}</span>
+                                <div className="flex items-center justify-center gap-0.5">
+                                  <span className="text-[10px] sm:text-[11px] font-bold">{d.dayName}</span>
                                   {isDayHoliday ? (
-                                    <span title="Official Holiday">🏖️</span>
+                                    <span className="text-[10px]" title="Official Holiday">🏖️</span>
                                   ) : (
                                     <>
-                                      {isFuture && <Lock className="w-3 h-3 text-slate-400" />}
-                                      {isDayLocked && <CheckCircle className="w-3 h-3 text-emerald-600" />}
+                                      {isFuture && <Lock className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-slate-400 shrink-0" />}
+                                      {isDayLocked && <CheckCircle className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-600 shrink-0" />}
                                     </>
                                   )}
                                 </div>
-                                <div className="text-[10px] font-mono text-slate-500">{d.shortDate}</div>
+                                <div className="text-[9px] sm:text-[10px] font-mono text-slate-500 whitespace-nowrap">{d.shortDate}</div>
 
                                 <div className="mt-1">
                                   {isDayHoliday ? (
                                     <div className="space-y-0.5">
-                                      <span className="inline-block text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 truncate max-w-[74px]" title={holInfo?.reason}>
-                                        {holInfo?.reason ? (holInfo.reason.length > 10 ? holInfo.reason.slice(0, 9) + '…' : holInfo.reason) : 'Holiday'}
+                                      <span className="inline-block text-[8px] sm:text-[9px] font-bold px-1 py-0.5 rounded bg-amber-200 text-amber-900 truncate max-w-[48px] sm:max-w-[70px]" title={holInfo?.reason}>
+                                        {holInfo?.reason ? (holInfo.reason.length > 8 ? holInfo.reason.slice(0, 7) + '…' : holInfo.reason) : 'Holiday'}
                                       </span>
                                     </div>
                                   ) : isFuture ? (
-                                    <span className="inline-block text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-500 uppercase tracking-wider">
+                                    <span className="inline-block text-[8px] sm:text-[9px] font-bold px-1 py-0.5 rounded bg-slate-200/80 text-slate-500 uppercase tracking-tight">
                                       Future
                                     </span>
                                   ) : isUnmarkedAltOff ? (
                                     <div className="space-y-0.5">
                                       <span
-                                        className="inline-block text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 uppercase tracking-wider shadow-2xs"
+                                        className="inline-block text-[8px] sm:text-[9px] font-bold px-1 py-0.5 rounded bg-slate-200 text-slate-600 uppercase tracking-tight shadow-2xs whitespace-nowrap"
                                         title="Scheduled Off-Day (No attendance recorded)"
                                       >
                                         OFF-DAY
@@ -6224,12 +6172,12 @@ export const TeacherDashboard: React.FC = () => {
                                   ) : isDayLocked ? (
                                     <div className="space-y-0.5">
                                       {getRequestForDate(d.dateStr, attendanceClassId)?.status === 'pending' ? (
-                                        <span className="inline-flex items-center gap-0.5 text-[8.5px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs" title="Unlock request pending Principal approval">
+                                        <span className="inline-flex items-center gap-0.5 text-[8px] sm:text-[8.5px] font-bold px-1 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs" title="Unlock request pending Principal approval">
                                           Pending
                                         </span>
                                       ) : (
-                                        <div className="flex items-center justify-center gap-1">
-                                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                                        <div className="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+                                          <span className="text-[8px] sm:text-[9px] font-bold px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 leading-none">
                                             Locked
                                           </span>
                                           <button
@@ -6238,24 +6186,24 @@ export const TeacherDashboard: React.FC = () => {
                                               setSelectedAttendanceDate(d.dateStr);
                                               handleOpenUnlockModal(d.dateStr);
                                             }}
-                                            className="text-[9px] text-amber-800 hover:text-amber-950 underline font-bold cursor-pointer flex items-center gap-0.5"
+                                            className="text-[8px] sm:text-[9px] text-amber-800 hover:text-amber-950 underline font-bold cursor-pointer flex items-center gap-0.5 leading-none"
                                             title={`Request Principal to unlock ${d.dayName} for corrections`}
                                           >
-                                            <Key className="w-2.5 h-2.5 text-amber-600" />
+                                            <Key className="w-2 h-2 sm:w-2.5 sm:h-2.5 text-amber-600" />
                                             <span>Unlock</span>
                                           </button>
                                         </div>
                                       )}
                                     </div>
                                   ) : isDayEditing ? (
-                                    <div className="flex items-center justify-center gap-1">
-                                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                                    <div className="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+                                      <span className="text-[8px] sm:text-[9px] font-bold px-1 py-0.5 rounded bg-amber-100 text-amber-800 leading-none">
                                         Editing
                                       </span>
                                       <button
                                         type="button"
                                         onClick={() => handleRelockDate(d.dateStr)}
-                                        className="text-[9px] text-slate-500 hover:text-slate-700 underline cursor-pointer"
+                                        className="text-[8px] sm:text-[9px] text-slate-500 hover:text-slate-700 underline cursor-pointer leading-none whitespace-nowrap"
                                         title="Cancel editing and lock"
                                       >
                                         Re-lock
@@ -6263,7 +6211,7 @@ export const TeacherDashboard: React.FC = () => {
                                     </div>
                                   ) : (
                                     <div className="space-y-0.5">
-                                      <span className="inline-block text-[9px] font-medium px-1.5 py-0.5 rounded bg-slate-200/60 text-slate-600">
+                                      <span className="inline-block text-[8px] sm:text-[9px] font-medium px-1.5 py-0.5 rounded bg-slate-200/60 text-slate-600 leading-none">
                                         Open
                                       </span>
                                     </div>
@@ -6272,7 +6220,7 @@ export const TeacherDashboard: React.FC = () => {
                               </th>
                             );
                           })}
-                          <th className="py-3 px-3 text-center min-w-[80px]">Week Total</th>
+                          <th className="py-2 px-2 text-center min-w-[64px] sm:min-w-[78px] text-[10px] sm:text-xs">Week Total</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -6311,42 +6259,30 @@ export const TeacherDashboard: React.FC = () => {
                               }`}
                             >
                               <td
-                                className={`py-3 px-3 text-center font-mono font-bold text-slate-600 w-12 sticky left-0 z-20 shadow-[1px_0_0_0_#e5e7eb] ${
+                                className={`py-2 px-1 text-center font-mono font-bold text-[11px] sm:text-xs text-slate-600 w-8 min-w-[32px] max-w-[32px] sticky left-0 z-20 shadow-[1px_0_0_0_#e5e7eb] ${
                                   isDupAdm ? 'bg-red-50 group-hover:bg-red-100' : 'bg-white group-hover:bg-slate-50'
                                 }`}
                               >
                                 {st.rollNo}
                               </td>
                               <td
-                                className={`py-3 px-4 whitespace-nowrap min-w-[180px] md:min-w-[220px] sticky left-12 z-20 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] ${
+                                className={`py-2 px-2 w-[104px] min-w-[96px] max-w-[105px] sm:w-[140px] sm:max-w-[160px] sticky left-8 z-20 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] ${
                                   isDupAdm ? 'bg-red-50 group-hover:bg-red-100' : 'bg-white group-hover:bg-slate-50'
                                 }`}
                               >
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className="font-bold text-slate-900">{st.nameEn}</span>
-                                  {isDupAdm && (
-                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-red-100 text-red-700 border border-red-300 shadow-2xs">
-                                      ⚠️ Duplicate Adm No
-                                    </span>
-                                  )}
-                                </div>
-                                <div className="text-[10px] text-slate-500 font-mono mt-0.5 flex items-center gap-1.5">
-                                  <span>Adm:</span>
+                                <div className="flex items-start gap-1">
                                   <span
-                                    className={
-                                      isDupAdm
-                                        ? 'text-red-700 bg-red-100 px-1 rounded font-bold border border-red-200'
-                                        : ''
-                                    }
+                                    className="text-[11px] sm:text-xs font-semibold text-slate-900 whitespace-normal leading-tight break-words line-clamp-2"
+                                    title={st.nameEn}
                                   >
-                                    {st.admissionNo}
+                                    {st.nameEn}
                                   </span>
                                   {isDupAdm && (
                                     <span
-                                      className="ml-1.5 px-1.5 py-0.2 rounded text-[9px] font-bold text-red-700 bg-red-100 border border-red-200"
+                                      className="shrink-0 text-[9px] leading-none text-red-700"
                                       title="Duplicate admission number - contact Principal to resolve"
                                     >
-                                      Duplicate
+                                      ⚠️
                                     </span>
                                   )}
                                 </div>
@@ -6362,13 +6298,13 @@ export const TeacherDashboard: React.FC = () => {
 
                                 if (isDayHoliday) {
                                   return (
-                                    <td key={d.dateStr} className="py-2 px-1.5 text-center bg-amber-50/40">
+                                    <td key={d.dateStr} className="py-1.5 px-1 text-center bg-amber-50/40">
                                       <div
-                                        className="min-h-10 min-w-10 w-10 h-10 rounded-xl mx-auto flex flex-col items-center justify-center border border-amber-200 bg-amber-100/70 text-amber-800 text-[10px] font-bold select-none cursor-not-allowed opacity-90"
+                                        className="min-h-9 min-w-9 w-9 h-9 sm:min-h-10 sm:min-w-10 sm:w-10 sm:h-10 rounded-xl mx-auto flex flex-col items-center justify-center border border-amber-200 bg-amber-100/70 text-amber-800 text-[9px] font-bold select-none cursor-not-allowed opacity-90"
                                         title={`Official Holiday: ${holInfo?.reason || 'Non-working day'}. Attendance exempt.`}
                                       >
-                                        <span className="text-xs">🏖️</span>
-                                        <span className="text-[8px] font-bold uppercase tracking-wider">OFF</span>
+                                        <span className="text-[11px] sm:text-xs leading-none">🏖️</span>
+                                        <span className="text-[7px] sm:text-[8px] font-bold uppercase tracking-wider leading-tight">OFF</span>
                                       </div>
                                     </td>
                                   );
@@ -6376,12 +6312,12 @@ export const TeacherDashboard: React.FC = () => {
 
                                 if (isFuture) {
                                   return (
-                                    <td key={d.dateStr} className="py-2 px-1.5 text-center bg-slate-50/50">
+                                    <td key={d.dateStr} className="py-1.5 px-1 text-center bg-slate-50/50">
                                       <div
-                                        className="min-h-10 min-w-10 w-10 h-10 rounded-xl mx-auto flex items-center justify-center border border-slate-200 bg-slate-100 text-slate-400 opacity-40 cursor-not-allowed pointer-events-none select-none"
+                                        className="min-h-9 min-w-9 w-9 h-9 sm:min-h-10 sm:min-w-10 sm:w-10 sm:h-10 rounded-xl mx-auto flex items-center justify-center border border-slate-200 bg-slate-100 text-slate-400 opacity-40 cursor-not-allowed pointer-events-none select-none"
                                         title="Future day locked - Advance marking prohibited"
                                       >
-                                        <Lock className="w-4 h-4 text-slate-400" />
+                                        <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400" />
                                       </div>
                                     </td>
                                   );
@@ -6401,12 +6337,12 @@ export const TeacherDashboard: React.FC = () => {
 
                                 if (isUnmarkedAltOff) {
                                   return (
-                                    <td key={d.dateStr} className="py-2 px-1.5 text-center bg-slate-50/60">
+                                    <td key={d.dateStr} className="py-1.5 px-1 text-center bg-slate-50/60">
                                       <div
-                                        className="min-h-10 min-w-10 w-10 h-10 rounded-xl mx-auto flex flex-col items-center justify-center border border-slate-200 bg-slate-100/90 text-slate-500 text-[9px] font-bold select-none cursor-default shadow-2xs"
+                                        className="min-h-9 min-w-9 w-9 h-9 sm:min-h-10 sm:min-w-10 sm:w-10 sm:h-10 rounded-xl mx-auto flex flex-col items-center justify-center border border-slate-200 bg-slate-100/90 text-slate-500 text-[8px] font-bold select-none cursor-default shadow-2xs leading-tight"
                                         title={`${selectedClass?.name || 'Class'}: Scheduled Off-Day (${d.dayName})`}
                                       >
-                                        <span className="text-[8px] font-bold uppercase tracking-wider text-slate-500">OFF-DAY</span>
+                                        <span className="text-[7px] sm:text-[8px] font-bold uppercase tracking-tight text-slate-500">OFF</span>
                                       </div>
                                     </td>
                                   );
@@ -6414,9 +6350,9 @@ export const TeacherDashboard: React.FC = () => {
 
                                 if (isDayLocked) {
                                   return (
-                                    <td key={d.dateStr} className="py-2 px-1.5 text-center bg-emerald-50/20">
+                                    <td key={d.dateStr} className="py-1.5 px-1 text-center bg-emerald-50/20">
                                       <div
-                                        className={`min-h-10 min-w-10 w-10 h-10 rounded-xl mx-auto flex items-center justify-center border select-none cursor-not-allowed opacity-90 ${
+                                        className={`min-h-9 min-w-9 w-9 h-9 sm:min-h-10 sm:min-w-10 sm:w-10 sm:h-10 rounded-xl mx-auto flex items-center justify-center border select-none cursor-not-allowed opacity-90 ${
                                           isPres
                                             ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
                                             : 'bg-rose-100 text-rose-800 border-rose-300'
@@ -6424,9 +6360,9 @@ export const TeacherDashboard: React.FC = () => {
                                         title={`${st.nameEn}: ${d.dayName} (${isPres ? 'Present' : 'Absent'}) - Locked to prevent double entry. Click 'Edit' in column header to unlock.`}
                                       >
                                         {isPres ? (
-                                          <Check className="w-4 h-4 stroke-[3]" />
+                                          <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
                                         ) : (
-                                          <X className="w-4 h-4 stroke-[3]" />
+                                          <X className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
                                         )}
                                       </div>
                                     </td>
@@ -6434,11 +6370,11 @@ export const TeacherDashboard: React.FC = () => {
                                 }
 
                                 return (
-                                  <td key={d.dateStr} className="py-2 px-1.5 text-center">
+                                  <td key={d.dateStr} className="py-1.5 px-1 text-center">
                                     <button
                                       type="button"
                                       onClick={() => toggleWeeklyStudentDay(st.id, d.dateStr)}
-                                      className={`min-h-10 min-w-10 w-10 h-10 rounded-xl mx-auto flex items-center justify-center transition-all cursor-pointer border ${
+                                      className={`min-h-9 min-w-9 w-9 h-9 sm:min-h-10 sm:min-w-10 sm:w-10 sm:h-10 rounded-xl mx-auto flex items-center justify-center transition-all cursor-pointer border ${
                                         isPres
                                           ? 'bg-emerald-700 text-white border-emerald-800 shadow-2xs hover:bg-emerald-600'
                                           : 'bg-rose-50 text-rose-600 border-rose-300 hover:bg-rose-100'
@@ -6446,29 +6382,29 @@ export const TeacherDashboard: React.FC = () => {
                                       title={`${st.nameEn}: ${d.dayName} ${isPres ? 'Present' : 'Absent'}`}
                                     >
                                       {isPres ? (
-                                        <Check className="w-4 h-4 stroke-[3]" />
+                                        <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
                                       ) : (
-                                        <X className="w-4 h-4 stroke-[3]" />
+                                        <X className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
                                       )}
                                     </button>
                                   </td>
                                 );
                               })}
 
-                              <td className="py-3 px-3 text-center">
+                              <td className="py-2 px-1.5 text-center whitespace-nowrap">
                                 {elapsedWorkingDays.length > 0 ? (
                                   <span
-                                    className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold ${
+                                    className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-mono font-bold ${
                                       weekPresentCount === elapsedWorkingDays.length
                                         ? 'bg-emerald-100 text-emerald-900 border border-emerald-200'
                                         : 'bg-amber-100 text-amber-900 border border-amber-200'
                                     }`}
                                   >
-                                    {weekPresentCount} / {elapsedWorkingDays.length}
+                                    {weekPresentCount}/{elapsedWorkingDays.length}
                                   </span>
                                 ) : (
-                                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
-                                    Holiday Week
+                                  <span className="px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                                    Holiday
                                   </span>
                                 )}
                               </td>
@@ -6520,7 +6456,7 @@ export const TeacherDashboard: React.FC = () => {
                       <Users className="w-4 h-4" />
                     </span>
                     <h3 className="text-base font-bold text-slate-900">
-                      Month-wise Attendance Overview (Academic Year 2026–2027)
+                      Month-wise Attendance Overview
                     </h3>
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -6807,9 +6743,9 @@ export const TeacherDashboard: React.FC = () => {
           TAB 5: CONSOLIDATED FEES & FINANCIAL LEDGER (CLASS IN-CHARGE & TUITION)
          ========================================================================= */}
       {activeTab === 'fees' && (
-        <div className="space-y-6">
+        <div className="space-y-6 print:space-y-0">
           {/* Header Card with Class Selector & Record Special Fee Button */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden no-print">
             <div>
               <div className="flex items-center gap-2">
                 <span className="p-1.5 rounded-xl bg-emerald-100 text-emerald-800">
@@ -6831,8 +6767,8 @@ export const TeacherDashboard: React.FC = () => {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              {feeSubTab === 'tuition_progress' && (
+            {feeSubTab === 'tuition_progress' && (
+              <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
                   <label className="text-xs font-bold text-slate-700 whitespace-nowrap">Class:</label>
                   <select
@@ -6850,49 +6786,38 @@ export const TeacherDashboard: React.FC = () => {
                     })}
                   </select>
                 </div>
-              )}
-
-              {inChargeClass && (
-                <button
-                  type="button"
-                  onClick={() => setShowSpecialFeeModal(true)}
-                  className="px-4 py-2.5 bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-2 transition cursor-pointer shrink-0"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Record Special Fee Payment</span>
-                </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
-          {/* Sub-Toggles: Class Fee Payment Progress vs Special Fee Ledger */}
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Sub-Toggles: Tuition Fee vs Special Fee */}
+          <div className={`${inChargeClass ? 'grid grid-cols-2' : 'inline-flex'} gap-2 print:hidden no-print`}>
             <button
               type="button"
               onClick={() => setFeeSubTab('tuition_progress')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
+              className={`px-2 sm:px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap min-w-0 ${
                 feeSubTab === 'tuition_progress'
                   ? 'bg-emerald-800 text-white shadow-xs'
                   : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
             >
-              <CreditCard className="w-4 h-4" />
-              <span>Class Fee Payment Progress</span>
+              <CreditCard className="w-4 h-4 shrink-0" />
+              <span>Tuition Fee</span>
             </button>
             {inChargeClass && (
               <button
                 type="button"
                 onClick={() => setFeeSubTab('special_fees')}
-                className={`px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
+                className={`px-2 sm:px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-2 cursor-pointer whitespace-nowrap min-w-0 ${
                   feeSubTab === 'special_fees'
                     ? 'bg-purple-800 text-white shadow-xs'
                     : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                 }`}
               >
-                <Tag className="w-4 h-4" />
-                <span>Special Fee Ledger</span>
+                <Tag className="w-4 h-4 shrink-0" />
+                <span>Special Fee</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                  className={`hidden min-[350px]:inline-block px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none shrink-0 truncate max-w-[58px] sm:max-w-none ${
                     feeSubTab === 'special_fees'
                       ? 'bg-purple-950 text-purple-200'
                       : 'bg-purple-100 text-purple-800'
@@ -6906,17 +6831,147 @@ export const TeacherDashboard: React.FC = () => {
 
           {/* VIEW 1: TUITION INSTALLMENTS PROGRESS */}
           {feeSubTab === 'tuition_progress' && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                    <CreditCard className="w-4 h-4 text-emerald-800" />
-                    Class Fee Payment Progress (12 Installments: June 2026 – May 2027)
+            <div className="fee-progress-print-card bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-6 shadow-xs space-y-4 print:border-none print:shadow-none print:p-0 print:rounded-none print:space-y-3">
+              {/* Dedicated A4 Landscape Print Styling for Fee Progress Table */}
+              <style>{`
+                @media print {
+                  @page {
+                    size: A4 landscape;
+                    margin: 10mm;
+                  }
+                  .fee-progress-print-card,
+                  .fee-progress-print-table,
+                  .fee-progress-print-table * {
+                    -webkit-print-color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+                  .fee-progress-print-wrap {
+                    overflow: visible !important;
+                    border: none !important;
+                    box-shadow: none !important;
+                    border-radius: 0 !important;
+                    width: 100% !important;
+                  }
+                  .fee-progress-print-table {
+                    width: 100% !important;
+                    min-width: 0 !important;
+                    table-layout: fixed !important;
+                    border-collapse: collapse !important;
+                  }
+                  .fee-progress-print-table thead {
+                    display: table-header-group !important;
+                  }
+                  .fee-progress-print-table tr {
+                    page-break-inside: avoid !important;
+                    break-inside: avoid !important;
+                  }
+                  .fee-progress-print-table th,
+                  .fee-progress-print-table td {
+                    position: static !important;
+                    box-shadow: none !important;
+                    border: 1px solid #cbd5e1 !important;
+                    padding: 4px 3px !important;
+                    font-size: 8pt !important;
+                    line-height: 1.25 !important;
+                    vertical-align: middle !important;
+                  }
+                  .fee-progress-print-table th {
+                    background-color: #f1f5f9 !important;
+                    color: #0f172a !important;
+                    font-weight: 700 !important;
+                  }
+                  .fee-progress-print-table .fee-col-roll {
+                    width: 5% !important;
+                    min-width: 0 !important;
+                    max-width: none !important;
+                    text-align: center !important;
+                  }
+                  .fee-progress-print-table .fee-col-name {
+                    width: 21% !important;
+                    min-width: 0 !important;
+                    max-width: none !important;
+                    text-align: left !important;
+                    white-space: normal !important;
+                    word-break: break-word !important;
+                    padding-left: 6px !important;
+                    padding-right: 6px !important;
+                  }
+                  .fee-progress-print-table .fee-col-name span {
+                    display: block !important;
+                    -webkit-line-clamp: unset !important;
+                    overflow: visible !important;
+                    white-space: normal !important;
+                    font-size: 7.8pt !important;
+                    font-weight: 600 !important;
+                  }
+                  .fee-progress-print-table .fee-col-month {
+                    width: 5.5% !important;
+                    min-width: 0 !important;
+                    text-align: center !important;
+                    padding: 3px 1px !important;
+                  }
+                  .fee-progress-print-table .fee-col-paid {
+                    width: 8% !important;
+                    min-width: 0 !important;
+                    text-align: center !important;
+                    white-space: nowrap !important;
+                  }
+                }
+              `}</style>
+
+              {/* Print-Only Header */}
+              <div className="hidden print:block pb-2.5 border-b-2 border-[#047857]">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <img
+                      src="/logo.png"
+                      alt="Al Madrasathul Islamiya Pallikkuth"
+                      className="w-10 h-10 object-contain rounded-full border border-[#7CC21F]/70 shrink-0"
+                    />
+                    <div>
+                      <h1 className="text-base font-bold uppercase tracking-tight text-[#065f46] leading-tight">
+                        {institutionSettings?.madrasaNameEn || institutionSettings?.institutionName || 'Al Madrasathul Islamiya Pallikkuth'}
+                      </h1>
+                      <p className="text-xs font-semibold text-slate-800 leading-tight mt-0.5">
+                        Class Fee Payment Progress
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right text-[10px] leading-snug text-slate-700">
+                    <div>
+                      <span className="font-bold text-slate-900">Class:</span> {activeFeeClass?.name || 'Class'}
+                    </div>
+                    <div>
+                      <span className="font-bold text-slate-900">Print Date:</span>{' '}
+                      {new Date().toLocaleDateString('en-GB', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* On-Screen Card Header */}
+              <div className="flex items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-3 print:hidden no-print">
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                    <CreditCard className="w-4 h-4 text-emerald-800 shrink-0" />
+                    <span>Class Fee Payment Progress (12 Installments)</span>
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Live status of ₹300 monthly installments for students in {activeFeeClass?.name || 'Class'}.
                   </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="print:hidden no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white text-xs font-bold border-b-2 border-[#7CC21F] shadow-xs transition cursor-pointer shrink-0"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Print</span>
+                </button>
               </div>
 
               {feeClassStudents.length === 0 ? (
@@ -6926,26 +6981,23 @@ export const TeacherDashboard: React.FC = () => {
               ) : (
                 <div
                   onWheel={handleHorizontalWheel}
-                  className="w-full overflow-x-auto shadow-sm rounded-lg border border-gray-200 relative text-xs scrollbar-thin"
+                  className="fee-progress-print-wrap w-full overflow-x-auto shadow-sm rounded-lg border border-gray-200 relative text-xs scrollbar-thin"
                 >
-                  <table className="w-full min-w-max text-left border-collapse">
+                  <table className="fee-progress-print-table w-full min-w-max text-left border-collapse">
                     <thead className="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
                       <tr>
-                        <th className="p-2.5 text-center font-mono sticky left-0 z-20 bg-slate-50 w-12 border-r border-slate-200">
+                        <th className="fee-col-roll w-9 min-w-[36px] max-w-[36px] px-1.5 py-2 text-center font-mono text-[11px] sticky left-0 z-20 bg-slate-50 border-r border-slate-200">
                           Roll
                         </th>
-                        <th className="p-2.5 font-mono text-center sticky left-12 z-20 bg-slate-50 w-16 border-r border-slate-200">
-                          Adm No
-                        </th>
-                        <th className="p-2.5 sticky left-28 z-20 bg-slate-50 min-w-[170px] border-r border-slate-200 shadow-sm">
+                        <th className="fee-col-name w-[110px] min-w-[104px] max-w-[110px] px-2 py-2 text-[11px] sticky left-9 z-20 bg-slate-50 border-r border-slate-200 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
                           Student Name
                         </th>
                         {TUITION_FEE_MONTHS.map(m => (
-                          <th key={m} className="p-2 text-center font-medium text-[11px] w-14">
+                          <th key={m} className="fee-col-month min-w-[46px] sm:min-w-[52px] px-1.5 py-2 text-center font-medium text-[11px]">
                             {m.slice(0, 3)}
                           </th>
                         ))}
-                        <th className="p-2.5 text-center font-bold text-slate-900 border-l border-slate-200 w-16">
+                        <th className="fee-col-paid px-2 py-2 text-center font-bold text-slate-900 text-[11px] border-l border-slate-200 min-w-[56px] whitespace-nowrap">
                           Paid
                         </th>
                       </tr>
@@ -6955,25 +7007,22 @@ export const TeacherDashboard: React.FC = () => {
                         const paidMonths = studentPaidMonthsMap[student.id] || [];
                         const count = paidMonths.length;
                         return (
-                          <tr key={student.id} className="hover:bg-slate-50 transition">
-                            <td className="p-2 text-center font-mono font-bold text-slate-600 sticky left-0 z-10 bg-white border-r border-slate-200">
+                          <tr key={student.id} className="group hover:bg-slate-50 transition">
+                            <td className="fee-col-roll w-9 min-w-[36px] max-w-[36px] px-1.5 py-2 text-center font-mono font-bold text-[11px] text-slate-600 sticky left-0 z-10 bg-white group-hover:bg-slate-50 border-r border-slate-200">
                               {student.rollNo}
                             </td>
-                            <td className="p-2 text-center font-mono font-semibold text-slate-700 sticky left-12 z-10 bg-white border-r border-slate-200">
-                              {student.admissionNo}
-                            </td>
-                            <td className="p-2 font-medium text-slate-900 sticky left-28 z-10 bg-white border-r border-slate-200 shadow-sm">
-                              <span className="block truncate max-w-[160px] font-bold text-xs">{student.nameEn}</span>
-                              {student.nameMl && (
-                                <span className="block truncate max-w-[160px] text-[10px] text-slate-500 font-ml">
-                                  {student.nameMl}
-                                </span>
-                              )}
+                            <td className="fee-col-name w-[110px] min-w-[104px] max-w-[110px] px-2 py-2 text-slate-900 sticky left-9 z-10 bg-white group-hover:bg-slate-50 border-r border-slate-200 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
+                              <span
+                                title={student.nameEn}
+                                className="block text-[11px] font-semibold leading-tight whitespace-normal break-words line-clamp-2"
+                              >
+                                {student.nameEn}
+                              </span>
                             </td>
                             {TUITION_FEE_MONTHS.map(m => {
                               const isPaid = paidMonths.includes(m);
                               return (
-                                <td key={m} className="p-1.5 text-center">
+                                <td key={m} className="fee-col-month min-w-[46px] sm:min-w-[52px] px-1.5 py-2 text-center">
                                   {isPaid ? (
                                     <span
                                       title={`${m}: Paid ₹300`}
@@ -6992,9 +7041,9 @@ export const TeacherDashboard: React.FC = () => {
                                 </td>
                               );
                             })}
-                            <td className="p-2 text-center">
+                            <td className="fee-col-paid px-1.5 py-2 text-center border-l border-slate-200 whitespace-nowrap">
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
                                   count === 12
                                     ? 'bg-emerald-100 text-emerald-800'
                                     : count > 0
@@ -7072,6 +7121,18 @@ export const TeacherDashboard: React.FC = () => {
                     </div>
                   </div>
 
+                  {/* Action Button: Exclusive to Special Fee Ledger Tab */}
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setShowSpecialFeeModal(true)}
+                      className="px-4 py-2.5 bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs rounded-xl shadow-xs flex items-center justify-center gap-2 transition cursor-pointer shrink-0 w-full sm:w-auto"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Record Special Fee Payment</span>
+                    </button>
+                  </div>
+
                   {/* Full Width Special Fee Receipts Ledger */}
                   <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
@@ -7087,36 +7148,25 @@ export const TeacherDashboard: React.FC = () => {
                         </p>
                       </div>
 
-                      {/* Search Filter & Record Button */}
-                      <div className="flex items-center gap-2.5">
-                        <div className="relative w-full sm:w-64">
-                          <input
-                            type="text"
-                            value={specialFeeSearchQuery}
-                            onChange={e => setSpecialFeeSearchQuery(e.target.value)}
-                            placeholder="Search student, adm, receipt..."
-                            className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-purple-500"
-                          />
-                          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
-                          {specialFeeSearchQuery && (
-                            <button
-                              type="button"
-                              onClick={() => setSpecialFeeSearchQuery('')}
-                              className="absolute right-2 top-2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
-                            >
-                              ×
-                            </button>
-                          )}
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => setShowSpecialFeeModal(true)}
-                          className="px-3.5 py-1.5 bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs rounded-lg shadow-xs flex items-center gap-1.5 transition cursor-pointer shrink-0"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>Record Payment</span>
-                        </button>
+                      {/* Search Filter */}
+                      <div className="relative w-full sm:w-64">
+                        <input
+                          type="text"
+                          value={specialFeeSearchQuery}
+                          onChange={e => setSpecialFeeSearchQuery(e.target.value)}
+                          placeholder="Search student, adm, receipt..."
+                          className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-purple-500"
+                        />
+                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                        {specialFeeSearchQuery && (
+                          <button
+                            type="button"
+                            onClick={() => setSpecialFeeSearchQuery('')}
+                            className="absolute right-2 top-2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
+                          >
+                            ×
+                          </button>
+                        )}
                       </div>
                     </div>
 
@@ -8338,7 +8388,7 @@ export const TeacherDashboard: React.FC = () => {
                     {institutionSettings?.institutionSubtitle || institutionSettings?.locationEn || 'Islamic Education & Digital Learning'}
                   </div>
                   <p className="text-[10px] text-slate-500 mt-0.5">
-                    Reg. No: {institutionSettings?.registrationNumber || institutionSettings?.registrationNo || 'KEC-8492'} • Official Fee Receipt (2026–2027)
+                    Reg. No: {institutionSettings?.registrationNumber || institutionSettings?.registrationNo || 'KEC-8492'} • Official Fee Receipt
                   </p>
                 </div>
 

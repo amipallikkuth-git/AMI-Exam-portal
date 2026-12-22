@@ -245,8 +245,6 @@ export const HikmaUnifiedScoreSheet: React.FC<Props> = ({
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
                 Principal Portal • Mark Monitoring
               </span>
-              <span className="text-slate-300">•</span>
-              <span className="text-xs text-slate-500 font-mono">Academic Year 2026–2027</span>
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-slate-900 mt-1">
               HIKMA Model Exam — Consolidated Score Sheet
@@ -346,7 +344,7 @@ export const HikmaUnifiedScoreSheet: React.FC<Props> = ({
             KMEB Affiliated • Mi'yar A+ Accredited • Pallikkuth, Pattikkad P.O, Malappuram
           </p>
           <div className="mt-2 inline-block px-4 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold text-xs">
-            HIKMA MODEL EXAMINATION 2026–2027 — CONSOLIDATED SCORE SHEET ({activeClass?.name || 'Class'})
+            HIKMA MODEL EXAMINATION — CONSOLIDATED SCORE SHEET ({activeClass?.name || 'Class'})
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
             Single General Paper • Negative Marking Scheme (+1.00 Correct / -0.25 Wrong)

@@ -405,8 +405,6 @@ export const HikmaAdminModule: React.FC = () => {
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
               Principal Portal • HIKMA Exam Module
             </span>
-            <span className="text-slate-300">•</span>
-            <span className="text-xs text-slate-500 font-mono">Academic Year 2026–2027</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 mt-1 flex items-center gap-2">
             <Award className="w-6 h-6 text-amber-600" />

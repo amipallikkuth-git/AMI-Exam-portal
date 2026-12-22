@@ -32,7 +32,7 @@ export const Footer: React.FC<FooterProps> = ({
             isGreen ? 'text-white/95' : 'text-[#047857]/75'
           }`}
         >
-          © 2026-27 Al Madrasathul Islamiya Pallikkuth
+          © {new Date().getFullYear()} Al Madrasathul Islamiya Pallikkuth
         </p>
       </div>
     </footer>

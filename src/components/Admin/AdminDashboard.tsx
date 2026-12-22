@@ -253,44 +253,17 @@ export const AdminDashboard: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Principal Hero Banner */}
-      <div className="bg-gradient-to-br from-[#065f46] via-[#047857] to-[#059669] text-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-md border-b-2 border-[#7CC21F] print:hidden">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="space-y-2 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-emerald-100/90">
-              <span className="font-semibold tracking-wide text-[#d9f4a6]">Principal Portal</span>
-              <span aria-hidden="true" className="text-white/40">•</span>
-              <span className="font-serif text-[#d9f4a6]" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
-            </div>
-            <h1 className={`text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight ${isMl ? 'font-ml' : ''}`}>
-              <span className="font-medium text-emerald-100 mr-2">
-                {isMl ? 'അസ്സലാമു അലൈക്കും,' : 'Assalamu Alaikum,'}
-              </span>
-              <span>{isMl && user?.nameMl ? user.nameMl : user?.name}</span>
-            </h1>
-            <p className="text-xs sm:text-[13px] text-emerald-50/90 leading-relaxed">
-              {institutionSettings?.madrasaNameEn || institutionSettings?.institutionName || 'Madrasa Portal'}
-              <span aria-hidden="true" className="mx-2 text-white/40">•</span>
-              Islamic Education &amp; Digital Learning
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <span className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-full tabular-nums shadow-sm whitespace-nowrap">
-              <Calendar className="w-4 h-4 text-[#d9f4a6] shrink-0" />
-              Academic Year 2026–2027
-            </span>
-            {overviewData?.isPublished ? (
-              <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md border border-[#d9f4a6]/50 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-full shadow-sm whitespace-nowrap">
-                <Globe className="w-4 h-4 text-[#d9f4a6] shrink-0" />
-                Results Published
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 bg-amber-400/20 backdrop-blur-md border border-amber-300/45 text-amber-50 text-xs sm:text-sm font-semibold px-4 py-2 rounded-full shadow-sm whitespace-nowrap">
-                <Clock className="w-4 h-4 text-amber-300 shrink-0" />
-                Results In Review
-              </span>
-            )}
-          </div>
+      <div className="bg-gradient-to-r from-[#065f46] via-[#047857] to-[#059669] text-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-md border-b-2 border-[#7CC21F] border-x border-t border-white/20 print:hidden no-print">
+        <div className="text-center font-serif font-semibold text-[#c8f087] text-sm sm:text-base tracking-wide mb-1.5" dir="rtl">
+          أهلاً وسهلاً
+        </div>
+        <div className="min-w-0">
+          <h1 className={`text-xl sm:text-2xl font-bold tracking-tight text-white leading-tight whitespace-normal break-words ${isMl ? 'font-ml' : ''}`}>
+            {isMl && user?.nameMl ? user.nameMl : user?.name}
+          </h1>
+          <p className="text-xs sm:text-sm text-emerald-100 font-medium mt-1 leading-snug">
+            {isMl ? 'പ്രിൻസിപ്പൽ പോർട്ടൽ' : 'Principal Portal'}
+          </p>
         </div>
       </div>
 

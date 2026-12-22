@@ -16,6 +16,16 @@ export const LoginForm: React.FC = () => {
     if (isSubmitting || isSuccess) return;
     setError(null);
     clearAuthError();
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setError(
+        lang === 'ml'
+          ? 'ഇന്റർനെറ്റ് കണക്ഷൻ ഇല്ല. ദയവായി മൊബൈൽ ഡാറ്റയോ വൈഫൈയോ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.'
+          : 'No internet connection. Please check your mobile data or Wi-Fi and try again.'
+      );
+      return;
+    }
+
     if (!username.trim() || !password) {
       setError('Please provide both username and password.');
       return;
